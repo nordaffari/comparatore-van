@@ -1,0 +1,182 @@
+{
+ "T 6817 EB": {
+  "prezzo": 82640,
+  "lunghezza_cm": 699,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 6877": {
+  "prezzo": 82590,
+  "lunghezza_cm": 699,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7057 EB": {
+  "prezzo": 79670,
+  "lunghezza_cm": 741,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7057 DBL": {
+  "prezzo": 87140,
+  "lunghezza_cm": 741,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7057 EBL": {
+  "prezzo": 87160,
+  "lunghezza_cm": 741,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 6752 DBL": {
+  "prezzo": 73960,
+  "lunghezza_cm": 695,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 6762": {
+  "prezzo": 74845,
+  "lunghezza_cm": 695,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 6812 EB": {
+  "prezzo": 71580,
+  "lunghezza_cm": 695,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7052 EB": {
+  "prezzo": 73299,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7052 EBL": {
+  "prezzo": 74354,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7052 DBM": {
+  "prezzo": 73291,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7052 DBL": {
+  "prezzo": 74228,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 7055 DBL": {
+  "prezzo": 64330,
+  "lunghezza_cm": 735,
+  "larghezza_cm": 232,
+  "telaio": "Telaio ribassato Ford Transit"
+ },
+ "T 7055 EB": {
+  "prezzo": 63330,
+  "lunghezza_cm": 735,
+  "larghezza_cm": 232,
+  "telaio": "Telaio ribassato Ford Transit"
+ },
+ "T 7055 EBL": {
+  "prezzo": 64330,
+  "lunghezza_cm": 735,
+  "larghezza_cm": 232,
+  "telaio": "Telaio ribassato Ford Transit"
+ },
+ "T 45": {
+  "prezzo": 60580,
+  "lunghezza_cm": 668,
+  "larghezza_cm": 219,
+  "telaio": "Telaio ribassato Ford Transit"
+ },
+ "I 1": {
+  "prezzo": 93590,
+  "lunghezza_cm": 599,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 4": {
+  "prezzo": 98000,
+  "lunghezza_cm": 660,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 6": {
+  "prezzo": 98000,
+  "lunghezza_cm": 695,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 6817 EB": {
+  "prezzo": 94901,
+  "lunghezza_cm": 699,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 6877": {
+  "prezzo": 94840,
+  "lunghezza_cm": 699,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 7057 EB": {
+  "prezzo": 96550,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 7057 DBL": {
+  "prezzo": 99160,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 7057 EBL": {
+  "prezzo": 99470,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "I 7027": {
+  "prezzo": 97120,
+  "lunghezza_cm": 740,
+  "larghezza_cm": 233,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 16": {
+  "prezzo": 86520,
+  "lunghezza_cm": 625,
+  "larghezza_cm": 220,
+  "telaio": "VW Crafter - FWD"
+ },
+ "T 46": {
+  "prezzo": 91930,
+  "lunghezza_cm": 685,
+  "larghezza_cm": 220,
+  "telaio": "VW Crafter - FWD"
+ },
+ "T 1": {
+  "prezzo": 65540,
+  "lunghezza_cm": 599,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 4": {
+  "prezzo": 68820,
+  "lunghezza_cm": 663,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ },
+ "T 5": {
+  "prezzo": 69910,
+  "lunghezza_cm": 698,
+  "larghezza_cm": 220,
+  "telaio": "Telaio ribassato Fiat Ducato Light"
+ }
+}

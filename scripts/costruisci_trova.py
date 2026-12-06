@@ -1,32 +1,161 @@
-"""Genera data/trova.json per "Trova il tuo camper" (trova.html).
+"""Genera data/trova.json per "Trova il camper" (trova.html).
 
-Uso: python3 scripts/costruisci_trova.py
+Uso: python3 scripts/costruisci_trova.py [cartella dei configuratori]
+(predefinita: /mnt/project-files/configuratori)
 
-Parte da data/guidato.json (i van del configuratore nordaffari) e per ogni
-modello ricava la tipologia (minivan, van 5,40, van 6,00, van 6,36,
-semi-integrale stretto/largo, mansardato, motorhome), la lunghezza in cm,
-il letto, il gruppo della meccanica e il prezzo base di listino.
+- Van: da data/guidato.json (gia' ricavati dagli Excel del configuratore).
+- Minivan Campster/Vanster/Campstar/Vanstar: configuratore-VanLine.xlsx.
+- Profilati (= semintegrali), mansardati, integrali/motorhome: dagli Excel
+  del configuratore (F1 modelli, F2 prezzi). Dove F2 non ha il prezzo
+  (Dethleffs) si usa data/trova_dethleffs_listini.json, ricavato SOLO dalle
+  righe "Prezzo (IVA inclusa)", lunghezza e larghezza dei listini pubblici.
+- Lunghezze mancanti: data/trova_lunghezze.json. Correzioni: data/trova_correzioni.json.
 
-Gli altri tipi (semi-integrali, mansardati, motorhome) vanno in
-data/trova_extra.json, stessa forma dei record in uscita, finche' non
-vengono letti direttamente dagli Excel del configuratore.
-Correzioni a mano in data/trova_correzioni.json, chiave "Marca|Modello".
+Tipologie (regole di Andrea, dic. 2026):
+- semintegrale slim: Challenger "Profilati Slim" (serie S e X), Sunlight
+  "semintegrali slim" (V60/V66/V67s), Dethleffs Just Van e Globebus
+  (profilati compatti, larghi 2,20 m);
+- semintegrale largo: tutti gli altri profilati/semintegrali;
+- motorhome: integrali e motorhome; mansardato: mansardati.
 """
 import json
 import re
+import sys
 from pathlib import Path
 
+import openpyxl
+
 ROOT = Path(__file__).resolve().parent.parent
+CARTELLA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/mnt/project-files/configuratori")
 
 TIPI = ["minivan", "van540", "van600", "van636", "semi_stretto", "semi_largo", "mansardato", "motorhome"]
 MECCANICA = {"Fiat": "Stellantis", "Citroen": "Stellantis", "Peugeot": "Stellantis",
              "Ford": "Ford", "Mercedes": "Mercedes", "VW": "VW", "Renault": "Renault"}
 
+FILE_ALTRI = {
+    "Challenger": "configuratore-Challenger.xlsx",
+    "Dethleffs": "configuratore-dethleffs.xlsx",
+    "Sunlight": "configuratore-Sunlight.xlsx",
+    "VanLine": "configuratore-VanLine.xlsx",
+}
 
-def lunghezza_minivan(m):
-    t = " ".join([m.get("serie") or "", m.get("descrizione") or ""])
-    x = re.search(r"(\d),(\d\d?)\s*m", t)
-    return int(x.group(1)) * 100 + int(x.group(2).ljust(2, "0")) if x else None
+
+def cm_da_testo(*testi):
+    for t in testi:
+        x = re.search(r"(\d),(\d\d?)\s*m", t or "")
+        if x:
+            return int(x.group(1)) * 100 + int(x.group(2).ljust(2, "0"))
+    return None
+
+
+def telaio(*testi):
+    t = " ".join(x or "" for x in testi).lower()
+    for nome, chiavi in (("Mercedes", ("mercedes", "sprinter", "vito")), ("VW", ("vw", "crafter", "volkswagen")),
+                         ("Renault", ("renault", "trafic")), ("Ford", ("ford", "transit", "tourneo")),
+                         ("Peugeot", ("peugeot", "boxer")), ("Citroen", ("citroen", "jumper", "stellantis")),
+                         ("Fiat", ("fiat", "ducato"))):
+        if any(c in t for c in chiavi):
+            return nome
+    return "n.d."
+
+
+def tipo_altro(marca, tipologia, larghezza):
+    t = (tipologia or "").lower()
+    if "minivan" in t or marca == "VanLine":
+        return "minivan"
+    if t.startswith("van") or t == "camper van":
+        return None  # i van arrivano da guidato.json
+    if "mansard" in t:
+        return "mansardato"
+    if "integral" in t and "semi" not in t or "motorhome" in t:
+        return "motorhome"
+    if "slim" in t or "just van" in t or "globebus" in t or (larghezza and larghezza <= 222):
+        return "semi_stretto"
+    if "profilat" in t or "semint" in t:
+        return "semi_largo"
+    return None
+
+
+def letti(*testi):
+    t = " ".join(x or "" for x in testi).lower()
+    if re.search(r"bacul|bascul|maxi salone", t):
+        return "basculante"
+    if re.search(r"isola|nautico|queen", t):
+        return "isola"
+    if "castello" in t:
+        return "castello"
+    if re.search(r"gemell|longitudinal|singoli", t):
+        return "longitudinali"
+    if "dinette" in t:
+        return "dinette"
+    if re.search(r"trasversal|matrimoniale", t):
+        return "trasversale"
+    return None
+
+
+def chiave_lunghezza(marca, nome, lun):
+    # "240 Graphite Edition Ford" -> "Challenger|240 Graphite Edition"
+    for k in sorted((k for k in lun if k.startswith(marca + "|")), key=len, reverse=True):
+        base = k.split("|", 1)[1]
+        if nome == base or nome.startswith(base + " "):
+            v = lun[k]
+            return (v["cm"], True) if isinstance(v, dict) else (v, False)
+    return None, False
+
+
+def leggi_altri(marca, percorso, lun, listini):
+    wb = openpyxl.load_workbook(percorso, data_only=True)
+    f1, f2 = wb.worksheets[0], wb.worksheets[1]
+    colonne = {str(v.value).strip(): i for i, v in enumerate(f2[1]) if i > 0 and v.value}
+    mecc, sez = [], None
+    for r in f2.iter_rows(min_row=2, values_only=True):
+        if r[0] in ("MECCANICHE", "ACCESSORI"):
+            sez = r[0]
+            continue
+        if sez == "MECCANICHE" and r[0]:
+            mecc.append(r)
+    out = []
+    for r in f1.iter_rows(min_row=2, values_only=True):
+        r = tuple(r[:8]) + (None,) * (8 - len(r[:8]))
+        if not (r[0] and r[5]):
+            continue
+        tip, serie, nome, desc = r[2], str(r[3] or "").strip(), str(r[5]).strip(), str(r[7] or "").strip()
+        lst = listini.get(" ".join(re.sub(r"\s*novit.*$", "", re.sub(r"^([TI])(\d)", r"\1 \2", nome)).split()))
+        tipo = tipo_altro(marca, f"{tip} {serie}" if marca == "Dethleffs" else tip, lst and lst["larghezza_cm"])
+        if not tipo:
+            continue
+        c = colonne.get(nome)
+        prezzo, motore = None, ""
+        if c is not None:
+            for m in mecc:
+                if c < len(m) and isinstance(m[c], (int, float)) and not isinstance(m[c], bool) and m[c] > 0:
+                    prezzo, motore = round(m[c]), str(m[0])
+                    break
+        cm, stima = (lst["lunghezza_cm"], False) if lst else (None, False)
+        if not cm:
+            cm, stima = chiave_lunghezza(marca, nome, lun)
+        if not cm:
+            cm = cm_da_testo(desc, serie, nome)
+        if not cm:
+            x = re.search(r"\b(5\d\d|6\d\d|7\d\d)\b", nome)
+            cm = int(x.group(1)) if x else None
+        if prezzo is None and lst:
+            prezzo = lst["prezzo"]
+        rec = {
+            "marca": "Pössl" if marca == "VanLine" else marca,
+            "nome": nome,
+            "serie": serie,
+            "tipo": tipo,
+            "lunghezza_cm": cm,
+            "letti": "soffietto" if tipo == "minivan" else letti(serie, nome, desc),
+            "telaio": telaio(nome, serie, motore, lst and lst["telaio"]),
+            "prezzo": prezzo,
+            "marca_configuratore": marca,
+        }
+        if stima:
+            rec["lunghezza_stimata"] = True
+        out.append(rec)
+    return out
 
 
 def tipo_van(m, cm):
@@ -43,31 +172,29 @@ def tipo_van(m, cm):
 
 def main():
     g = json.loads((ROOT / "data" / "guidato.json").read_text())
-    cp = ROOT / "data" / "trova_correzioni.json"
-    corr = {k: v for k, v in json.loads(cp.read_text()).items() if not k.startswith("_")} if cp.exists() else {}
+    leggi = lambda n: {k: v for k, v in json.loads((ROOT / "data" / n).read_text()).items() if not k.startswith("_")}
+    corr, lun, listini = leggi("trova_correzioni.json"), leggi("trova_lunghezze.json"), leggi("trova_dethleffs_listini.json")
     out, scartati = [], []
     for m in g["modelli"]:
-        cm = m["lunghezza_cm"] or (lunghezza_minivan(m) if m["lunghezza"] == "minivan" else None)
-        r = {
-            "marca": m["marca"],
-            "nome": m["nome"],
-            "serie": m.get("serie") or "",
-            "tipo": tipo_van(m, cm),
-            "lunghezza_cm": cm,
-            "letti": m["letti"],
-            "telaio": m["telaio"],
-            "prezzo": m["prezzo"],
-        }
-        r.update(corr.get(f"{m['marca']}|{m['nome']}", {}))
-        out.append(r)
-    ep = ROOT / "data" / "trova_extra.json"
-    if ep.exists():
-        out += [x for x in json.loads(ep.read_text()) if isinstance(x, dict)]
-    validi = []
+        cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
+        out.append({"marca": m["marca"], "nome": m["nome"], "serie": m.get("serie") or "", "tipo": tipo_van(m, cm),
+                    "lunghezza_cm": cm, "letti": m["letti"], "telaio": m["telaio"], "prezzo": m["prezzo"]})
+    for marca, f in FILE_ALTRI.items():
+        p = CARTELLA / f
+        if p.exists():
+            out += leggi_altri(marca, p, lun, listini)
+        else:
+            print(f"manca {p}")
+    validi, visti = [], set()
     for r in out:
+        k = (r.get("marca_configuratore", r["marca"]), r["nome"])
+        if k in visti:
+            continue
+        visti.add(k)
+        r.update(corr.get(f"{r.get('marca_configuratore', r['marca'])}|{r['nome']}", {}))
         r["meccanica"] = MECCANICA.get(r["telaio"], r["telaio"])
-        if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"]:
-            scartati.append(f"{r['marca']} {r['nome']}")
+        if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
+            scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")
             continue
         validi.append(r)
     validi.sort(key=lambda r: (TIPI.index(r["tipo"]), r["prezzo"]))
@@ -78,9 +205,13 @@ def main():
     for t in TIPI:
         n = [r for r in validi if r["tipo"] == t]
         if n:
-            print(f"  {t}: {len(n)}, {min(r['lunghezza_cm'] for r in n)}-{max(r['lunghezza_cm'] for r in n)} cm")
+            print(f"  {t}: {len(n)}, {min(r['lunghezza_cm'] for r in n)}-{max(r['lunghezza_cm'] for r in n)} cm, "
+                  f"{min(r['prezzo'] for r in n)}-{max(r['prezzo'] for r in n)} EUR")
+    stimati = [f"{r['marca']} {r['nome']}" for r in validi if r.get("lunghezza_stimata")]
+    if stimati:
+        print("lunghezza stimata:", "; ".join(stimati))
     if scartati:
-        print("scartati (tipo, lunghezza o prezzo mancanti):", "; ".join(scartati))
+        print("scartati:", "; ".join(scartati))
 
 
 if __name__ == "__main__":

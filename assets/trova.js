@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // Link al configuratore originale. Se il configuratore impara a leggere marca e
 // modello dall'indirizzo, il cliente arriva direttamente sul modello.
 const CONFIGURATORE='https://nordaffari.com/configuratore';
-const linkConfiguratore=m=>CONFIGURATORE+'?'+new URLSearchParams({marca:m.marca,modello:m.nome}).toString();
+const linkConfiguratore=m=>CONFIGURATORE+'?'+new URLSearchParams({marca:m.marca_configuratore||m.marca,modello:m.nome}).toString();
 
 // Tipologie in ordine di grandezza. lung = lunghezza del disegno, forma = sagoma.
 const TIPI=[
@@ -17,17 +17,17 @@ const TIPI=[
   {id:'van540',nome:'Van 5,40',lung:108,forma:'van'},
   {id:'van600',nome:'Van 6,00',lung:120,forma:'van'},
   {id:'van636',nome:'Van 6,36+',lung:132,forma:'van'},
-  {id:'semi_stretto',nome:'Semi-integrale stretto',lung:136,forma:'semi'},
-  {id:'semi_largo',nome:'Semi-integrale largo',lung:142,forma:'semiL'},
+  {id:'semi_stretto',nome:'Semintegrale slim',lung:136,forma:'semi'},
+  {id:'semi_largo',nome:'Semintegrale largo',lung:142,forma:'semiL'},
   {id:'mansardato',nome:'Mansardato',lung:146,forma:'mansardato'},
-  {id:'motorhome',nome:'Motorhome',lung:150,forma:'motorhome'},
+  {id:'motorhome',nome:'Motorhome e integrali',lung:150,forma:'motorhome'},
 ];
 const LETTI={
   trasversale:['Matrimoniale trasversale','in coda, di traverso'],
   longitudinali:['Letti longitudinali','due singoli, unibili'],
   francese:['Letto alla francese','matrimoniale d\'angolo'],
-  isola:['Letto a isola','matrimoniale centrale'],
-  basculante:['Letto basculante','scende dal soffitto'],
+  isola:['Letto a isola','matrimoniale centrale o nautico'],
+  basculante:['Letto basculante','scende dal soffitto, maxi salone'],
   castello:['Letti a castello','4 posti letto in coda'],
   dinette:['Dinette in coda','salotto trasformabile'],
   soffietto:['Letto nel tetto','minivan con tetto sollevabile'],
@@ -35,7 +35,7 @@ const LETTI={
 const MECCANICA={
   Stellantis:['Stellantis','Fiat, Citroën, Peugeot'],
   Ford:['Ford','Transit, Tourneo'],
-  Mercedes:['Mercedes','Sprinter'],
+  Mercedes:['Mercedes','Sprinter, Vito'],
   VW:['Volkswagen','Crafter'],
   Renault:['Renault','Trafic, Master'],
 };
