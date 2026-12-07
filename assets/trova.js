@@ -133,6 +133,22 @@ function filtra(salta){
   });
 }
 
+// Tipologia e lunghezza si tengono per mano: chi si muove trascina l'altro.
+// Scelte le tipologie, la lunghezza si stringe a quella dei loro modelli;
+// scelta la lunghezza, le maniglie della tipologia vanno sulla prima e
+// sull'ultima tipologia che ha modelli in quell'intervallo.
+function segueLunghezza(){
+  const [t0,t1]=R.tipo.get();
+  const cm=MOD.filter(m=>{const i=TIPI.findIndex(t=>t.id===m.tipo);return i>=t0&&i<=t1}).map(m=>m.lunghezza_cm);
+  if(t0===0&&t1===TIPI.length-1)R.len.set(...S.dLen);
+  else if(cm.length)R.len.set(Math.floor(Math.min(...cm)/5)*5,Math.ceil(Math.max(...cm)/5)*5);
+}
+function segueTipo(){
+  const [l0,l1]=R.len.get();
+  const idx=MOD.filter(m=>m.lunghezza_cm>=l0&&m.lunghezza_cm<=l1).map(m=>TIPI.findIndex(t=>t.id===m.tipo));
+  if(idx.length)R.tipo.set(Math.min(...idx),Math.max(...idx));
+}
+
 function caselle(el,diz,campo,set,accese=true){
   const presenti=Object.keys(diz).filter(k=>campo?MOD.some(m=>m[campo]===k):MOD.some(m=>m[k]));
   el.innerHTML=presenti.map(k=>`<label data-k="${k}"><input type="checkbox" value="${k}"${accese?' checked':''}><span>${esc(diz[k][0])}<small>${esc(diz[k][1])}</small></span><em></em></label>`).join('');
@@ -224,8 +240,8 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   const dLen=[Math.floor(Math.min(...lens)/10)*10,Math.ceil(Math.max(...lens)/10)*10];
   const dPrezzo=[Math.floor(Math.min(...prezzi)/1000)*1000,Math.ceil(Math.max(...prezzi)/1000)*1000];
   S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),dLen,dPrezzo};
-  R.tipo=doppioRange($('r-tipo'),0,TIPI.length-1,1,'Tipologia',aggiorna);
-  R.len=doppioRange($('r-len'),dLen[0],dLen[1],5,'Lunghezza',aggiorna);
+  R.tipo=doppioRange($('r-tipo'),0,TIPI.length-1,1,'Tipologia',()=>{segueLunghezza();aggiorna()});
+  R.len=doppioRange($('r-len'),dLen[0],dLen[1],5,'Lunghezza',()=>{segueTipo();aggiorna()});
   R.prezzo=doppioRange($('r-prezzo'),dPrezzo[0],dPrezzo[1],500,'Prezzo',aggiorna);
   $('s-len').innerHTML=`<span>${metri(dLen[0])}</span><span>${metri(dLen[1])}</span>`;
   $('s-prezzo').innerHTML=`<span>${eur(dPrezzo[0])}</span><span>${eur(dPrezzo[1])}</span>`;
