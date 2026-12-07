@@ -94,11 +94,13 @@ function sagoma(t){
 }
 
 // Slider a due maniglie fatto con due input range sovrapposti.
-function doppioRange(el,min,max,step,label,onInput){
+function doppioRange(el,min,max,step,label,onInput,singolo){
   el.innerHTML=`<div class="binario"></div><div class="pieno"></div>
     <input type="range" min="${min}" max="${max}" step="${step}" value="${min}" aria-label="${label} minimo">
     <input type="range" min="${min}" max="${max}" step="${step}" value="${max}" aria-label="${label} massimo">`;
   const [a,b]=el.querySelectorAll('input'), pieno=el.querySelector('.pieno');
+  // singolo: una sola maniglia ("almeno N"), il massimo resta a fine corsa
+  if(singolo){b.style.display='none';b.tabIndex=-1;a.setAttribute('aria-label',label+': almeno')}
   const api={
     get:()=>[+a.value,+b.value],
     set(lo,hi){a.value=Math.max(min,Math.min(lo,max));b.value=Math.min(max,Math.max(hi,min));disegna()},
@@ -119,8 +121,8 @@ function doppioRange(el,min,max,step,label,onInput){
     if(e.button!==0)return;
     e.preventDefault();
     const v0=valoreA(e.clientX), lo=+a.value, hi=+b.value;
-    let quale=lo===hi?null:(Math.abs(v0-lo)<=Math.abs(v0-hi)?a:b);
-    if(lo===hi&&v0!==lo)quale=v0<lo?a:b;
+    let quale=singolo?a:lo===hi?null:(Math.abs(v0-lo)<=Math.abs(v0-hi)?a:b);
+    if(!singolo&&lo===hi&&v0!==lo)quale=v0<lo?a:b;
     const muovi=x=>{
       const v=valoreA(x);
       if(!quale){if(v===+a.value)return;quale=v<+a.value?a:b}
@@ -155,7 +157,7 @@ const RANGES=[
   {k:'viaggio',nome:'Posti viaggio',v:m=>m.viaggio,step:1,arr:1,fmt:n=>n+(n===1?' posto':' posti')},
   // di partenza contano anche tetto sollevabile e basculante a richiesta (posti letto massimi);
   // togliendo le due caselle quei modelli perdono 2 letti pronti ciascuna
-  {k:'pronti',nome:'Letti sempre pronti',v:m=>prontiDi(m),ok:(m,a,b)=>prontiPoss(m).some(x=>x>=a&&x<=b),step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
+  {k:'pronti',nome:'Letti sempre pronti',v:m=>prontiDi(m),ok:(m,a,b)=>prontiPoss(m).some(x=>x>=a&&x<=b),singolo:true,step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
   {k:'prezzo',nome:'Prezzo',v:m=>m.prezzo,step:500,arr:1000,fmt:v=>eur(v)},
 ];
 
@@ -198,7 +200,7 @@ function aggiorna(){
   $('v-tipo').textContent=`${ris.length} camper`;
   for(const r of RANGES){
     const [a,b]=R[r.k].get();
-    $('v-'+r.k).textContent=a===b?r.fmt(a):`${r.fmt(a)} – ${r.fmt(b)}`;
+    $('v-'+r.k).textContent=r.singolo?(a>S.dom[r.k][0]?'almeno '+r.fmt(a):'qualsiasi'):a===b?r.fmt(a):`${r.fmt(a)} – ${r.fmt(b)}`;
   }
   // conteggi accanto a ogni casella, con tutti gli altri filtri applicati
   for(const [id,campo,chiave] of [['f-letti','letti','letti'],['f-bagno','bagno','bagno'],['f-mecc','meccanica','mecc']]){
@@ -279,7 +281,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
     // per i letti pronti il massimo tiene conto del tetto sollevabile a richiesta
     const val=r.k==='pronti'?MOD.flatMap(m=>prontiPoss(m,new Set(['tetto','bascul']))):MOD.map(r.v);
     const d=S.dom[r.k]=[Math.floor(Math.min(...val)/r.arr)*r.arr,Math.ceil(Math.max(...val)/r.arr)*r.arr];
-    R[r.k]=doppioRange($('r-'+r.k),d[0],d[1],r.step,r.nome,aggiorna);
+    R[r.k]=doppioRange($('r-'+r.k),d[0],d[1],r.step,r.nome,aggiorna,r.singolo);
     $('s-'+r.k).innerHTML=`<span>${r.fmt(d[0])}</span><span>${r.fmt(d[1])}</span>`;
   }
   S.tuttiLetti=caselle($('f-letti'),LETTI,'letti',S.letti);
