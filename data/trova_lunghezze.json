@@ -1,5 +1,5 @@
 {
- "_nota": "Lunghezze in cm dei modelli non van che nel configuratore non hanno la misura. Fonte: listini camperonline.it (Challenger 2026, Sunlight), stima = dedotta dal nome o da un modello gemello, da verificare.",
+ "_nota": "Lunghezze in cm dei modelli non van che nel configuratore non hanno la misura. Fonti: listini pubblici Sunlight 2027 su Drive (profilati Fiat e Unlimited Ford), camperonline.it (Challenger 2026); stima = dedotta da un modello gemello, da verificare.",
  "Challenger|240 Graphite Edition": 699,
  "Challenger|250 Graphite Edition": 639,
  "Challenger|260 Graphite Edition": 699,
@@ -7,7 +7,10 @@
  "Challenger|287 Graphite Edition": 699,
  "Challenger|318 Graphite Edition": 739,
  "Challenger|328 Graphite Edition": 719,
- "Challenger|337 Graphite Edition": {"cm": 739, "stima": true},
+ "Challenger|337 Graphite Edition": {
+  "cm": 739,
+  "stima": true
+ },
  "Challenger|380 Graphite Edition": 719,
  "Challenger|C194 Break": 599,
  "Challenger|C256 Break": 696,
@@ -18,12 +21,15 @@
  "Sunlight|T 58": 596,
  "Sunlight|T 66 S": 698,
  "Sunlight|T 67": 731,
- "Sunlight|T 67 Sub": {"cm": 731, "stima": true},
+ "Sunlight|T 67 Sub": {
+  "cm": 731,
+  "stima": true
+ },
  "Sunlight|T 68": 741,
- "Sunlight|T7003S": {"cm": 699, "stima": true},
- "Sunlight|T7033P": {"cm": 699, "stima": true},
- "Sunlight|T7433S": {"cm": 741, "stima": true},
- "Sunlight|T7433Q": {"cm": 741, "stima": true},
+ "Sunlight|T7003S": 699,
+ "Sunlight|T7033P": 699,
+ "Sunlight|T7433S": 739,
+ "Sunlight|T7433Q": 739,
  "Sunlight|A 60": 596,
  "Sunlight|A 68": 661,
  "Sunlight|A 70": 726,

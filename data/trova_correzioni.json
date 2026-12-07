@@ -1,5 +1,5 @@
 {
- "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo. Letti Sunlight dai listini camperonline.it; quelli Unlimited Ford dedotti dalla sigla (S singoli, Q queen), P da verificare.",
+ "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo. Letti Sunlight dai listini pubblici 2027 (letto posteriore) e da camperonline.it.",
  "Sunlight|T 58 Fiat": {
   "letti": "longitudinali"
  },
@@ -37,7 +37,7 @@
   "letti": "isola"
  },
  "Sunlight|T7033P UNLIMITED FORD": {
-  "letti": "trasversale"
+  "letti": "longitudinali"
  },
  "Sunlight|A 60 ROOT": {
   "letti": "trasversale"
