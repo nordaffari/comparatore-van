@@ -77,12 +77,13 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 @media (prefers-reduced-motion:reduce){.tipo{transition:none}}
 
 /* slider a due maniglie */
-.range{position:relative;height:36px;margin-inline:11px}
+.range{position:relative;height:36px;margin-inline:11px;touch-action:none;cursor:pointer}
+.range::before{content:"";position:absolute;top:0;bottom:0;left:-12px;right:-12px}
 .range .binario{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:4px;background:var(--line)}
 .range .pieno{position:absolute;top:16px;height:4px;border-radius:4px;background:var(--blu)}
 .range input{position:absolute;left:-11px;width:calc(100% + 22px);top:7px;height:22px;margin:0;padding:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}
-.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.range input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:none;width:22px;height:22px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.range input::-moz-range-thumb{pointer-events:none;width:16px;height:16px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab}
 .range input::-moz-range-track{background:none}
 .range input:focus-visible{outline:none}
 .range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--blu);outline-offset:2px}

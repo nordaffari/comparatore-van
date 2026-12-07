@@ -112,6 +112,28 @@ function doppioRange(el,min,max,step,label,onInput){
   }
   a.addEventListener('input',()=>{if(+a.value>+b.value)a.value=b.value;disegna();onInput()});
   b.addEventListener('input',()=>{if(+b.value<+a.value)b.value=a.value;disegna();onInput()});
+  // Trascinamento gestito qui: si muove la maniglia piu' vicina al dito; se le due
+  // sono sovrapposte decide la direzione del primo movimento, cosi' si separano sempre.
+  const valoreA=x=>{const r=el.getBoundingClientRect();const v=min+Math.max(0,Math.min(1,(x-r.left)/(r.width||1)))*(max-min);return Math.round((v-min)/step)*step+min};
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    const v0=valoreA(e.clientX), lo=+a.value, hi=+b.value;
+    let quale=lo===hi?null:(Math.abs(v0-lo)<=Math.abs(v0-hi)?a:b);
+    if(lo===hi&&v0!==lo)quale=v0<lo?a:b;
+    const muovi=x=>{
+      const v=valoreA(x);
+      if(!quale){if(v===+a.value)return;quale=v<+a.value?a:b}
+      quale.value=quale===a?Math.min(v,+b.value):Math.max(v,+a.value);
+      quale.focus({preventScroll:true});
+      disegna();onInput();
+    };
+    muovi(e.clientX);
+    el.setPointerCapture(e.pointerId);
+    const mv=ev=>muovi(ev.clientX);
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
   disegna();
   return api;
 }
