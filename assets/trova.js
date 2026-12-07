@@ -188,7 +188,7 @@ function aggiorna(){
     el.querySelector('span').textContent=n;
     if(n)visibili++;
   });
-  $('v-tipo').textContent=visibili===TIPI.length?'tutte':`${visibili} di ${TIPI.length}`;
+  $('v-tipo').textContent=`${ris.length} camper`;
   for(const r of RANGES){
     const [a,b]=R[r.k].get();
     $('v-'+r.k).textContent=a===b?r.fmt(a):`${r.fmt(a)} – ${r.fmt(b)}`;

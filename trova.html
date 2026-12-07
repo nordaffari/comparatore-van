@@ -63,6 +63,7 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 /* tipologie illustrate */
 .tipi{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 6px}
 .tipo{display:grid;justify-items:center;gap:2px;text-align:center;transition:opacity .25s,filter .25s,transform .25s;color:var(--blu)}
+.tipologie{position:sticky;top:0;z-index:20;box-shadow:0 6px 16px -8px rgba(16,24,40,.25)}
 .tipo svg{width:100%;height:auto;max-height:64px;overflow:visible}
 .tipo b{font-size:11px;line-height:1.2;font-weight:700;color:var(--ink)}
 .tipo span{font-size:12px;font-weight:700;color:var(--blu)}
@@ -133,7 +134,8 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 
 @media (max-width:960px){.layout{grid-template-columns:1fr}.risultati{position:static;max-height:none}.lista{overflow:visible}}
 @media (max-width:860px){.site-head .wrap{grid-template-columns:auto 1fr}.logo{grid-row:auto;width:140px}.top{grid-column:2;}.menu{grid-column:1/3;justify-content:flex-start}.cta{grid-column:1/3;justify-self:start}}
-@media (max-width:640px){.tipi{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.top{display:none}}
+@media (max-width:640px){.tipi{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px;margin:8px 0 0}.top{display:none}
+  .tipologie{padding:10px 12px;border-radius:0 0 12px 12px}.tipologie .hint{display:none}.tipo svg{max-height:30px}.tipo b{font-size:10px}.tipo span{font-size:11px}}
 </style>
 </head>
 <body>
@@ -159,7 +161,7 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
   <div class="filtri">
     <div class="azzera-bar"><button type="button" class="azzera" id="azzera">Azzera filtri</button></div>
 
-    <section class="panel" aria-labelledby="h-tipo">
+    <section class="panel tipologie" aria-labelledby="h-tipo">
       <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologie</h2><span class="f-val" id="v-tipo"></span></div>
       <p class="hint">Le tipologie compaiono e spariscono secondo misure e filtri che scegli.</p>
       <div class="tipi" id="tipi"></div>
