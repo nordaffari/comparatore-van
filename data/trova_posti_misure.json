@@ -1,5 +1,5 @@
 {
- "_nota": "Misure (larghezza, altezza in cm) e posti (viaggio = omologati, pronti = letti sempre pronti, trasf = letti da trasformare) per Trova il camper. Chiave 'Marca|inizio del nome'. Regole di Andrea (7 dic 2026): sempre pronti = letto fisso, tetto sollevabile, matrimoniali a castello, basculante; il +1 opzionale si conta sempre. Fonti: listini pubblici Dethleffs 2027, sunlight.de, challenger-camper.it, descrizioni dei configuratori. 'stima': misure o posti dedotti, da confermare. I van senza voce usano le regole dello script (205 x 265 cm su Fiat/Citroen/Peugeot, 4 posti viaggio, 2 pronti + 1 trasformabile).",
+ "_nota": "Misure (larghezza, altezza in cm) e posti (viaggio = omologati, pronti = letti sempre pronti, trasf = letti da trasformare) per Trova il camper. Chiave 'Marca|inizio del nome'. Regole di Andrea (7 dic 2026): sempre pronti = letto fisso, tetto sollevabile, matrimoniali a castello, basculante; il +1 opzionale si conta sempre. Fonti: listini pubblici Dethleffs 2027, sunlight.de, challenger-camper.it, descrizioni dei configuratori. 'bascul_opz': letto basculante a richiesta (conta 2 letti pronti se la casella e' spuntata, come il tetto sollevabile a richiesta). 'stima': misure o posti dedotti, da confermare. I van senza voce usano le regole dello script (205 x 265 cm su Fiat/Citroen/Peugeot, 4 posti viaggio, 2 pronti + 1 trasformabile).",
  "Sunlight|V60": {
   "larg": 214,
   "alt": 274,
@@ -224,35 +224,40 @@
   "alt": 300,
   "viaggio": 4,
   "pronti": 2,
-  "trasf": 1
+  "trasf": 1,
+  "bascul_opz": true
  },
  "Dethleffs|T 6877": {
   "larg": 233,
   "alt": 300,
   "viaggio": 5,
   "pronti": 2,
-  "trasf": 1
+  "trasf": 1,
+  "bascul_opz": true
  },
  "Dethleffs|T 7057 EB": {
   "larg": 233,
   "alt": 300,
   "viaggio": 5,
   "pronti": 2,
-  "trasf": 1
+  "trasf": 1,
+  "bascul_opz": true
  },
  "Dethleffs|T 7057 DBL": {
   "larg": 233,
   "alt": 300,
   "viaggio": 4,
   "pronti": 2,
-  "trasf": 1
+  "trasf": 1,
+  "bascul_opz": true
  },
  "Dethleffs|T 7057 EBL": {
   "larg": 233,
   "alt": 300,
   "viaggio": 4,
   "pronti": 2,
-  "trasf": 1
+  "trasf": 1,
+  "bascul_opz": true
  },
  "Dethleffs|T 6752": {
   "larg": 233,
@@ -260,7 +265,8 @@
   "viaggio": 4,
   "pronti": 2,
   "trasf": 1,
-  "stima": true
+  "stima": true,
+  "bascul_opz": true
  },
  "Dethleffs|T 6762": {
   "larg": 233,
@@ -276,7 +282,8 @@
   "viaggio": 4,
   "pronti": 2,
   "trasf": 1,
-  "stima": true
+  "stima": true,
+  "bascul_opz": true
  },
  "Dethleffs|T 7052": {
   "larg": 233,
@@ -284,7 +291,8 @@
   "viaggio": 4,
   "pronti": 2,
   "trasf": 1,
-  "stima": true
+  "stima": true,
+  "bascul_opz": true
  },
  "Dethleffs|T 7055": {
   "larg": 233,
@@ -292,7 +300,8 @@
   "viaggio": 4,
   "pronti": 2,
   "trasf": 1,
-  "stima": true
+  "stima": true,
+  "bascul_opz": true
  },
  "Dethleffs|641 ES": {
   "viaggio": 2
@@ -531,5 +540,13 @@
   "pronti": 2,
   "trasf": 2,
   "stima": true
+ },
+ "Sunlight|T 67 Sub": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 1,
+  "bascul_opz": true
  }
 }

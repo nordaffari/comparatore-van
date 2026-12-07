@@ -172,6 +172,7 @@ def posti_e_misure(r, pm, opz):
     r.update({"larghezza_cm": v.get("larg", larg), "altezza_cm": v.get("alt", alt),
               "viaggio": max(v.get("viaggio", 4), opz.get(r["nome"], 0)),
               "pronti": v.get("pronti", pronti), "trasf": v.get("trasf", trasf)})
+    r["bascul_opz"] = bool(v.get("bascul_opz"))
     if v.get("stima") or "larg" not in v:
         r["misure_stimate"] = True
 

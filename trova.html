@@ -186,7 +186,11 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
       <div class="sub"><span>Letti sempre pronti</span><span class="f-val" id="v-pronti"></span></div>
       <div class="range" id="r-pronti"></div>
       <div class="scala" id="s-pronti"></div>
-      <p class="hint">Sempre pronti: letto fisso, tetto sollevabile, letti a castello, basculante. I letti da trasformare (dinette) sono indicati in ogni risultato.</p>
+      <div class="flag" id="f-conta">
+        <label><input type="checkbox" value="tetto" checked><span>Conta il tetto sollevabile a richiesta<small>+2 letti pronti sui modelli che lo offrono</small></span></label>
+        <label><input type="checkbox" value="bascul" checked><span>Conta il letto basculante a richiesta<small>+2 letti pronti sui modelli che lo offrono</small></span></label>
+      </div>
+      <p class="hint">Sempre pronti: letto fisso, tetto sollevabile, letti a castello, basculante. Di partenza contiamo i posti letto massimi; togli le spunte per contare solo quelli di serie. I letti da trasformare (dinette) sono indicati in ogni risultato.</p>
     </section>
 
     <section class="panel" aria-labelledby="h-letti">
