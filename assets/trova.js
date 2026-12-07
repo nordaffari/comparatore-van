@@ -47,8 +47,8 @@ const BAGNI={
 };
 // dotazioni: caselle spente di partenza, se spuntate restano solo i modelli che le hanno
 const EXTRA={
-  tetto:['Con tetto sollevabile','di serie o a richiesta'],
-  automatico:['Con cambio automatico','di serie o a richiesta'],
+  tetto:['Con tetto sollevabile','di serie, o a richiesta col costo sommato al prezzo'],
+  automatico:['Con cambio automatico','di serie, o a richiesta col costo sommato al prezzo'],
 };
 const MECCANICA={
   Stellantis:['Stellantis','Fiat, Citroën, Peugeot'],
@@ -146,6 +146,11 @@ const prontiPoss=(m,c=S.conta)=>{const b=m.pronti,t=c.has('tetto')&&m.tetto_opz,
   return [b,...(t||k?[b+2]:[]),...(t&&k?[b+4]:[])]};
 const prontiDi=(m,c)=>Math.max(...prontiPoss(m,c));
 // 'Con tetto sollevabile': il tetto a richiesta vale solo se la casella del tetto e' spuntata
+// prezzo con le dotazioni scelte in "Dotazioni": cambio automatico e tetto a richiesta si sommano
+const extraDi=(m,tutti)=>[
+  ...((tutti||S.extra.has('automatico'))&&m.prezzo_auto?[['cambio automatico',m.prezzo_auto]]:[]),
+  ...((tutti||S.extra.has('tetto'))&&m.tetto_opz&&m.prezzo_tetto?[[m.tetto_aftermarket?'tetto aftermarket':'tetto',m.prezzo_tetto]]:[])];
+const prezzoDi=(m,tutti)=>m.prezzo+extraDi(m,tutti).reduce((t,[,v])=>t+v,0);
 const ha=(m,k)=>k==='tetto'?!!m.tetto&&(!m.tetto_opz||S.conta.has('tetto')):!!m[k];
 
 // Slider numerici: chiave, campo (o funzione), passo, arrotondamento dei limiti, formato
@@ -158,7 +163,7 @@ const RANGES=[
   // di partenza contano anche tetto sollevabile e basculante a richiesta (posti letto massimi);
   // togliendo le due caselle quei modelli perdono 2 letti pronti ciascuna
   {k:'pronti',nome:'Letti sempre pronti',v:m=>prontiDi(m),ok:(m,a,b)=>prontiPoss(m).some(x=>x>=a&&x<=b),singolo:true,step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
-  {k:'prezzo',nome:'Prezzo',v:m=>m.prezzo,step:500,arr:1000,fmt:v=>eur(v)},
+  {k:'prezzo',nome:'Prezzo',v:m=>prezzoDi(m),step:500,arr:1000,fmt:v=>eur(v)},
 ];
 
 function filtra(salta){
@@ -233,12 +238,12 @@ function aggiorna(){
   // risultati
   $('n-res').textContent=ris.length;
   const ord=$('o-sort').value;
-  ris.sort(ord==='marca'?(a,b)=>a.marca.localeCompare(b.marca)||a.prezzo-b.prezzo
-    :ord==='lunghezza'?(a,b)=>a.lunghezza_cm-b.lunghezza_cm||a.prezzo-b.prezzo
-    :(a,b)=>a.prezzo-b.prezzo);
+  ris.sort(ord==='marca'?(a,b)=>a.marca.localeCompare(b.marca)||prezzoDi(a)-prezzoDi(b)
+    :ord==='lunghezza'?(a,b)=>a.lunghezza_cm-b.lunghezza_cm||prezzoDi(a)-prezzoDi(b)
+    :(a,b)=>prezzoDi(a)-prezzoDi(b));
   $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
-      <div class="prezzo"><small>da</small><b>${eur(m.prezzo)}</b></div>
+      <div class="prezzo"><small>da</small><b>${eur(prezzoDi(m))}</b>${extraDi(m).length?`<small class="incl">incl. ${extraDi(m).map(([n,v])=>`${n} ${eur(v)}`).join(' + ')}</small>`:''}</div>
       <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${prontiDi(m)>m.pronti?` (${prontiDi(m)} pronti con ${[S.conta.has('tetto')&&m.tetto_opz?(m.tetto_aftermarket?'tetto aftermarket':'tetto'):'',S.conta.has('bascul')&&m.bascul_opz?'basculante':''].filter(Boolean).join(' e ')} a richiesta)`:''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?`<span class="pill muted">Tetto sollevabile${m.tetto_aftermarket?` Sky Up aftermarket (${eur(m.tetto_aftermarket)}, montato dopo la consegna)`:m.tetto_opz?' a richiesta':''}</span>`:''}<span class="pill muted">${esc(m.telaio)}</span></div>
       <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
     </article>`).join('')
@@ -279,7 +284,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   $('f-conta').addEventListener('change',e=>{e.target.checked?S.conta.add(e.target.value):S.conta.delete(e.target.value);aggiorna()});
   for(const r of RANGES){
     // per i letti pronti il massimo tiene conto del tetto sollevabile a richiesta
-    const val=r.k==='pronti'?MOD.flatMap(m=>prontiPoss(m,new Set(['tetto','bascul']))):MOD.map(r.v);
+    const val=r.k==='pronti'?MOD.flatMap(m=>prontiPoss(m,new Set(['tetto','bascul']))):r.k==='prezzo'?MOD.flatMap(m=>[m.prezzo,prezzoDi(m,true)]):MOD.map(r.v);
     const d=S.dom[r.k]=[Math.floor(Math.min(...val)/r.arr)*r.arr,Math.ceil(Math.max(...val)/r.arr)*r.arr];
     R[r.k]=doppioRange($('r-'+r.k),d[0],d[1],r.step,r.nome,aggiorna,r.singolo);
     $('s-'+r.k).innerHTML=`<span>${r.fmt(d[0])}</span><span>${r.fmt(d[1])}</span>`;

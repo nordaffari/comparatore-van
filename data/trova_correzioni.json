@@ -58,7 +58,8 @@
   "prezzo": 97120,
   "lunghezza_cm": 740,
   "telaio": "Fiat",
-  "automatico": true
+  "automatico": true,
+  "prezzo_auto": 3525
  },
  "Challenger|C256 Break Citroen": {
   "letti": "castello_long"
@@ -66,16 +67,19 @@
  "Sunlight|Cliff 540 ROOT Peugeot": {
   "tetto": true,
   "tetto_opz": true,
-  "tetto_aftermarket": 6900
+  "tetto_aftermarket": 6900,
+  "prezzo_tetto": 6900
  },
  "Sunlight|Cliff 600 ROOT Peugeot": {
   "tetto": true,
   "tetto_opz": true,
-  "tetto_aftermarket": 6900
+  "tetto_aftermarket": 6900,
+  "prezzo_tetto": 6900
  },
  "Sunlight|Cliff 640 ROOT Peugeot": {
   "tetto": true,
   "tetto_opz": true,
-  "tetto_aftermarket": 6900
+  "tetto_aftermarket": 6900,
+  "prezzo_tetto": 6900
  }
 }

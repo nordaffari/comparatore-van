@@ -191,15 +191,23 @@ def leggi_altri(marca, percorso, lun, listini, bagni):
     wb = openpyxl.load_workbook(percorso, data_only=True)
     f1, f2 = wb.worksheets[0], wb.worksheets[1]
     colonne = {str(v.value).strip(): i for i, v in enumerate(f2[1]) if i > 0 and v.value}
-    mecc, sez, auto = [], None, set()
+    mecc, sez, auto, auto_comb = [], None, {}, {}
     for r in f2.iter_rows(min_row=2, values_only=True):
         if r[0] and CAMBIO_AUTO.search(str(r[0])) and not CAMBIO_ESCLUDI.search(str(r[0])):
-            auto |= {i for i, v in enumerate(r) if i > 0 and isinstance(v, (int, float)) and v >= 0}
+            # riga senza "*" = versione con cambio automatico di serie (costo 0); le righe combinate
+            # (telaio, motore, supplementi) valgono solo se il modello non ha la riga del solo cambio
+            semplice = not re.search(r"telaio|maggiorazione|supplemento|\+|look|solo con", str(r[0]), re.I)
+            for i, v in enumerate(r):
+                if i > 0 and isinstance(v, (int, float)) and v >= 0:
+                    v = v if str(r[0]).startswith("*") else 0
+                    d = auto if semplice else auto_comb
+                    d[i] = min(d.get(i, v), v)
         if r[0] in ("MECCANICHE", "ACCESSORI"):
             sez = r[0]
             continue
         if sez == "MECCANICHE" and r[0]:
             mecc.append(r)
+    auto = {**auto_comb, **auto}
     out = []
     for r in f1.iter_rows(min_row=2, values_only=True):
         r = tuple(r[:8]) + (None,) * (8 - len(r[:8]))
@@ -241,10 +249,26 @@ def leggi_altri(marca, percorso, lun, listini, bagni):
             "tetto": tipo == "minivan",
             # i listini pubblici Dethleffs offrono il cambio automatico su tutti i modelli
             "automatico": bool(lst) or (c is not None and c in auto),
+            # costo del cambio automatico: dalla riga di F2, altrimenti dai listini pubblici Dethleffs
+            # (140 CV automatico 3525 euro su Fiat, VW Crafter automatico 4460 euro)
+            "prezzo_auto": auto[c] if c is not None and c in auto else (4460 if "VW" in (lst["telaio"] or "") else 3525) if lst else None,
         }
         if stima:
             rec["lunghezza_stimata"] = True
         out.append(rec)
+    return out
+
+
+def costo_tetto(m):
+    """Tetto a richiesta di un van: il prezzo di fabbrica piu' basso; se c'e' solo quello montato
+    dopo la consegna (aftermarket) si usa quello e lo si segnala."""
+    righe = [r for r in m.get("righe", []) if "tetto" in r[2]]
+    fab = [r[1] for r in righe if "aftermarket" not in r[0].lower()]
+    aft = [r[1] for r in righe if "aftermarket" in r[0].lower()]
+    prezzo = min(fab) if fab else min(aft) if aft else 0
+    out = {"tetto_opz": m["letti"] != "soffietto" and prezzo > 0, "prezzo_tetto": prezzo if m["letti"] != "soffietto" else 0}
+    if not fab and aft:
+        out["tetto_aftermarket"] = prezzo
     return out
 
 
@@ -275,9 +299,9 @@ def main():
                     "lunghezza_cm": cm, "letti": lt, "telaio": m["telaio"], "prezzo": m["prezzo"],
                     "bagno": BAGNO_VAN.get(m.get("bagno"), m.get("bagno")),
                     "tetto": m["letti"] == "soffietto" or any("tetto" in r[2] for r in m.get("righe", [])),
-                    # tetto a richiesta (a pagamento): con la casella "tetto" i letti pronti salgono di 2
-                    "tetto_opz": m["letti"] != "soffietto" and any("tetto" in r[2] and r[1] for r in m.get("righe", [])),
-                    "automatico": (m.get("cambio") or {}).get("automatico") is not None})
+                    **costo_tetto(m),
+                    "automatico": (m.get("cambio") or {}).get("automatico") is not None,
+                    "prezzo_auto": (m.get("cambio") or {}).get("automatico")})
     for marca, f in FILE_ALTRI.items():
         p = CARTELLA / f
         if p.exists():
