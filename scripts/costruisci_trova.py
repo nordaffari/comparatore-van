@@ -318,6 +318,8 @@ def main():
         if r["letti"] == "castello":
             r["letti"] = tipo_castello(r["nome"], r["serie"])
         r["meccanica"] = MECCANICA.get(r["telaio"], r["telaio"])
+        if r["telaio"] == "VW":  # VW Crafter: cambio automatico di serie (Andrea, 2026-12-07)
+            r["automatico"], r["prezzo_auto"] = True, 0
         posti_e_misure(r, pm, opz)
         if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
             scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")
