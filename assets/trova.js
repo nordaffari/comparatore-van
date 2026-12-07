@@ -163,6 +163,8 @@ function filtra(salta){
   const lim=RANGES.map(r=>[r,R[r.k].get()]);
   return MOD.filter(m=>{
     for(const [r,[a,b]] of lim)if(salta!==r.k&&!(r.ok?r.ok(m,a,b):(x=>x>=a&&x<=b)(r.v(m))))return false
+    // senza la spunta del tetto escono tutti i modelli con tetto sollevabile, di serie o a richiesta
+    if(!S.conta.has('tetto')&&m.tetto)return false;
     if(salta!=='letti'&&!S.letti.has(m.letti))return false;
     if(salta!=='mecc'&&!S.mecc.has(m.meccanica))return false;
     if(salta!=='bagno'&&!S.bagno.has(m.bagno))return false;
