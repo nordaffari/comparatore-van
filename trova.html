@@ -3,126 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trova il tuo camper: tipologia, lunghezza, letti, meccanica e prezzo</title>
+<title>Trova il tuo camper — Nuova Nordaffari srl</title>
 <meta name="description" content="Non sai ancora marca e modello? Restringi tipologia, lunghezza, letti, meccanica e prezzo e scopri quali camper fanno per te, poi configurali.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&display=swap">
 <style>
-.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
-.filtri{display:grid;gap:18px}
-.f-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
-.f-head h2{margin:0}
-.f-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+/* Stile del sito nordaffari.com: blu #005D85, giallo #FFC107, grigi Tailwind, Noto Sans */
+:root{
+  --blu:#005D85; --blu-scuro:#004766; --blu-soft:#E6F0F5; --giallo:#FFC107; --giallo-soft:#FFF8E1;
+  --ink:#101828; --muted:#4A5565; --soft:#6A7282; --line:#E5E7EB; --line-soft:#F3F4F6; --bg:#F9FAFB; --white:#FFFFFF;
+  --footer:#030712; --font:"Noto Sans",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:var(--blu)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+
+/* header come nordaffari.com */
+.site-head{background:var(--white);border-bottom:1px solid var(--line-soft)}
+.site-head .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 24px;padding-block:8px}
+.logo{display:block;width:170px;grid-row:1/3}
+.logo img{display:block;width:100%;height:auto}
+.logo .testo{display:none;font-weight:900;font-size:22px;letter-spacing:.04em;color:var(--blu);text-decoration:none}
+.top{grid-column:2/4;display:flex;justify-content:flex-end;gap:4px 24px;font-size:14px}
+.top a{color:var(--muted);text-decoration:none}
+.menu{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:14px}
+.menu a{color:var(--blu);font-weight:700;text-decoration:none;padding:8px 12px;border-radius:8px}
+.menu a:hover{background:var(--blu-soft)}
+.cta{background:var(--giallo);color:var(--blu);font-weight:700;font-size:14px;border-radius:8px;padding:6px 16px;text-decoration:none;white-space:nowrap}
+
+/* fascia blu con onda */
+.hero{background:var(--blu);color:#fff;position:relative;padding:28px 0 64px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:var(--bg);clip-path:ellipse(75% 100% at 50% 100%)}
+.briciole{font-size:13px;color:rgba(255,255,255,.75);margin:0 0 12px}
+.briciole a{color:inherit;text-decoration:none}
+.briciole b{color:#fff;font-weight:700}
+h1{font-weight:900;font-size:clamp(28px,4vw,36px);line-height:1.15;margin:0;text-wrap:balance}
+h1 span{color:var(--giallo)}
+.hero p{margin:8px 0 0;color:rgba(255,255,255,.9);max-width:70ch;font-size:15px}
+
+/* struttura */
+main{padding-block:16px 56px}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.filtri{display:grid;gap:16px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px}
+.f-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--giallo);color:var(--blu);font-size:13px;font-weight:900;flex:none}
+.f-val{font-size:13px;font-weight:700;color:var(--blu);white-space:nowrap;background:var(--blu-soft);border-radius:99px;padding:3px 10px}
+.hint{font-size:13px;color:var(--soft);margin:0}
 
 /* tipologie illustrate */
-.tipi{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0 4px}
-.tipo{display:grid;justify-items:center;gap:2px;text-align:center;transition:opacity .25s,filter .25s,transform .25s;color:var(--ink)}
+.tipi{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 6px}
+.tipo{display:grid;justify-items:center;gap:2px;text-align:center;transition:opacity .25s,filter .25s,transform .25s;color:var(--blu)}
 .tipo svg{width:100%;height:auto;max-height:64px;overflow:visible}
-.tipo b{font-size:11px;line-height:1.15;font-weight:600}
-.tipo span{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.tipo b{font-size:11px;line-height:1.2;font-weight:700;color:var(--ink)}
+.tipo span{font-size:12px;font-weight:700;color:var(--blu)}
 .tipo.vuoto{opacity:.25}
-.tipo.vuoto span{color:var(--bad)}
+.tipo.vuoto span{color:#B42318}
 .tipo.via{opacity:.08;filter:grayscale(1);transform:scale(.85)}
-.tipo .carro{fill:var(--surface);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.tipo .vetro{fill:var(--accent-soft);stroke:currentColor;stroke-width:1.4}
-.tipo .riga{fill:none;stroke:var(--accent);stroke-width:3}
-.tipo .ruota{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
+.tipo .carro{fill:var(--white);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.tipo .vetro{fill:var(--blu-soft);stroke:currentColor;stroke-width:1.4}
+.tipo .riga{fill:none;stroke:var(--giallo);stroke-width:3}
+.tipo .ruota{fill:var(--ink);stroke:var(--white);stroke-width:2.5}
 .tipo .tetto{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:3 2}
+@media (prefers-reduced-motion:reduce){.tipo{transition:none}}
 
 /* slider a due maniglie */
-.range{position:relative;height:34px;margin-inline:9px}
-.range .binario{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:4px;background:var(--line)}
-.range .pieno{position:absolute;top:15px;height:4px;border-radius:4px;background:var(--accent)}
-.range input{position:absolute;left:-9px;width:calc(100% + 18px);top:6px;height:22px;margin:0;padding:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}
-.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.range input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);cursor:grab}
+.range{position:relative;height:36px;margin-inline:11px}
+.range .binario{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:4px;background:var(--line)}
+.range .pieno{position:absolute;top:16px;height:4px;border-radius:4px;background:var(--blu)}
+.range input{position:absolute;left:-11px;width:calc(100% + 22px);top:7px;height:22px;margin:0;padding:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.range input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab}
 .range input::-moz-range-track{background:none}
 .range input:focus-visible{outline:none}
-.range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
-.scala{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--blu);outline-offset:2px}
+.scala{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
 
-/* caselle */
-.flag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:8px;margin-top:10px}
-.flag label{display:flex;gap:9px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;cursor:pointer;font-weight:600}
-.flag label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+/* caselle come le scelte del configuratore */
+.flag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;margin-top:12px}
+.flag label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--white);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;min-height:44px}
+.flag label:hover{border-color:var(--blu)}
+.flag label:has(input:checked){border-color:var(--blu);background:var(--blu-soft)}
 .flag label.zero{opacity:.5}
-.flag input{width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none}
-.flag small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
-.flag em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.flag input{width:18px;height:18px;margin:0;accent-color:var(--blu);flex:none}
+.flag small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.flag em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--blu)}
 
-/* risultati */
-.risultati{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
-.contatore{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.contatore b{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
-.contatore span{color:var(--muted)}
-.res-op{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:10px 0 12px;font-size:13px}
-.res-op select{width:auto;padding:5px 8px;font-size:13px}
-.res-op button{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
-.lista{display:grid;gap:8px;overflow-y:auto;padding-right:2px}
-.mod{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-.mod h3{margin:0;font-family:var(--display);font-size:16px;font-weight:600;line-height:1.2}
-.mod h3 small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
-.mod .meta{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px}
+/* colonna risultati, come "Il tuo camper" */
+.risultati{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ris-head{background:var(--blu);color:#fff;padding:16px 20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ris-head b{font-weight:900;font-size:36px;line-height:1;color:var(--giallo);font-variant-numeric:tabular-nums}
+.ris-head span{font-weight:700}
+.res-op{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.res-op select{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}
+.res-op button{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--blu);cursor:pointer;padding:6px 0;text-decoration:underline}
+.lista{display:grid;gap:10px;overflow-y:auto;padding:14px 20px 20px}
+.mod{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.mod h3{margin:0;font-size:15px;font-weight:700;line-height:1.25}
+.mod h3 small{display:block;font-size:12px;color:var(--soft);font-weight:400;margin-top:2px}
+.mod .meta{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.pill{display:inline-block;font-size:11px;border-radius:99px;padding:2px 8px;font-weight:700;background:var(--giallo-soft);color:var(--blu);white-space:nowrap;border:1px solid #FDE68A}
+.pill.muted{background:var(--bg);color:var(--muted);border-color:var(--line);font-weight:500}
 .mod .prezzo{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mod .prezzo small{display:block;font-size:11px;color:var(--muted)}
-.mod .prezzo b{font-family:var(--display);font-weight:800;font-size:19px}
-.mod a.vai{grid-column:1/3;justify-self:start;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--accent);border-radius:99px;padding:5px 12px;margin-top:4px}
-.mod a.vai:hover{background:var(--accent);color:var(--accent-ink)}
-.empty{color:var(--muted);font-size:14px;margin:0}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.risultati{position:static;max-height:none}}
-@media (max-width:640px){.tipi{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}}
+.mod .prezzo small{display:block;font-size:11px;color:var(--soft)}
+.mod .prezzo b{font-weight:900;font-size:18px;color:var(--blu)}
+.mod a.vai{grid-column:1/3;justify-self:start;font-weight:900;font-size:13px;text-decoration:none;background:var(--blu);color:#fff;border-radius:12px;padding:8px 16px;margin-top:6px}
+.mod a.vai:hover{background:var(--blu-scuro)}
+.empty{color:var(--soft);font-size:14px;margin:0}
+.nota{font-size:12px;color:var(--soft);margin:16px 0 0}
+
+/* footer come nordaffari.com */
+.site-foot{background:var(--footer);color:#99A1AF;font-size:13px;padding:40px 0 24px}
+.site-foot .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+.site-foot h4{margin:0 0 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.site-foot p{margin:0 0 6px}
+.site-foot a{color:#99A1AF;text-decoration:none}
+.site-foot a:hover{color:#fff}
+.site-foot .legal{border-top:1px solid #1E2939;margin-top:28px;padding-top:16px;text-align:center;font-size:12px;color:#6A7282}
+
+@media (max-width:960px){.layout{grid-template-columns:1fr}.risultati{position:static;max-height:none}.lista{overflow:visible}}
+@media (max-width:860px){.site-head .wrap{grid-template-columns:auto 1fr}.logo{grid-row:auto;width:140px}.top{grid-column:2;}.menu{grid-column:1/3;justify-content:flex-start}.cta{grid-column:1/3;justify-self:start}}
+@media (max-width:640px){.tipi{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.top{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="nav">
-  <a class="brand" href="./">comparatore<span>van</span></a>
-  <nav><a href="./">Home</a><a href="quotatore.html">Quotatore usato</a><a href="comparatore.html">Comparatore nuovo</a><a href="guidato.html">Configuratore guidato</a><a href="trova.html" aria-current="page">Trova il camper</a></nav>
-</div>
-
-<header class="page">
-  <div>
-    <h1>Trova il tuo camper, <em>senza partire dal modello</em></h1>
-    <p class="sub">All'inizio tutti i nostri camper sono possibili. Stringi tipologia, lunghezza, letti, meccanica e prezzo: restano solo quelli che fanno per te, e da lì passi al configuratore per il prezzo completo.</p>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="https://nordaffari.com/"><img src="https://nordaffari.com/logo.svg" alt="Nuova Nordaffari" onerror="this.hidden=true;this.nextElementSibling.style.display='block'"><span class="testo">NORDAFFARI</span></a>
+    <nav class="top" aria-label="Informazioni"><a href="https://nordaffari.com/">Chi siamo</a><a href="https://nordaffari.com/">Dove siamo</a><a href="https://nordaffari.com/">Contatti</a><a href="https://nordaffari.com/">Orari</a></nav>
+    <nav class="menu" aria-label="Menu"><a href="https://nordaffari.com/">Camper</a><a href="https://nordaffari.com/">Autoveicoli</a><a href="https://nordaffari.com/">I nostri marchi</a><a href="https://nordaffari.com/">Noleggio</a><a href="https://nordaffari.com/">Accessori</a><a href="https://nordaffari.com/">Servizi</a></nav>
+    <a class="cta" href="https://nordaffari.com/configuratore">Configuratore</a>
   </div>
 </header>
 
+<section class="hero">
+  <div class="wrap">
+    <p class="briciole"><a href="https://nordaffari.com/">Home</a> › <a href="https://nordaffari.com/configuratore">Configuratore</a> › <b>Trova il tuo camper</b></p>
+    <h1>Trova il tuo camper, <span>senza partire dal modello</span></h1>
+    <p>All'inizio tutti i nostri camper sono possibili. Stringi tipologia, lunghezza, letti, meccanica e prezzo: restano solo quelli che fanno per te, e da lì passi al configuratore per il prezzo completo.</p>
+  </div>
+</section>
+
+<main class="wrap">
 <div class="layout">
   <div class="filtri">
     <section class="panel" aria-labelledby="h-tipo">
-      <div class="f-head"><h2 id="h-tipo">Tipologia</h2><span class="f-val" id="v-tipo"></span></div>
+      <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologia</h2><span class="f-val" id="v-tipo"></span></div>
       <p class="hint">Sposta le due maniglie: le tipologie fuori dall'intervallo spariscono.</p>
       <div class="tipi" id="tipi"></div>
       <div class="range" id="r-tipo"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-len">
-      <div class="f-head"><h2 id="h-len">Lunghezza</h2><span class="f-val" id="v-len"></span></div>
+      <div class="f-head"><h2 id="h-len"><span class="n">2</span>Lunghezza</h2><span class="f-val" id="v-len"></span></div>
       <div class="range" id="r-len"></div>
       <div class="scala" id="s-len"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-letti">
-      <div class="f-head"><h2 id="h-letti">Letti</h2><span class="f-val" id="v-letti"></span></div>
+      <div class="f-head"><h2 id="h-letti"><span class="n">3</span>Letti</h2><span class="f-val" id="v-letti"></span></div>
       <p class="hint">Lascia spuntati tutti i letti che ti vanno bene.</p>
       <div class="flag" id="f-letti"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-mecc">
-      <div class="f-head"><h2 id="h-mecc">Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
+      <div class="f-head"><h2 id="h-mecc"><span class="n">4</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
       <div class="flag" id="f-mecc"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-prezzo">
-      <div class="f-head"><h2 id="h-prezzo">Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
+      <div class="f-head"><h2 id="h-prezzo"><span class="n">5</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
       <div class="range" id="r-prezzo"></div>
       <div class="scala" id="s-prezzo"></div>
     </section>
   </div>
 
   <section class="panel risultati" aria-labelledby="h-res">
-    <div class="contatore" aria-live="polite"><b id="n-res">–</b><span id="h-res">camper per te</span></div>
+    <div class="ris-head" aria-live="polite"><b id="n-res">–</b><span id="h-res">camper per te</span></div>
     <div class="res-op">
       <label>Ordina <select id="o-sort"><option value="prezzo">per prezzo</option><option value="lunghezza">per lunghezza</option><option value="marca">per marca</option></select></label>
       <button type="button" id="reset">Ricomincia da tutti</button>
@@ -130,9 +192,18 @@
     <div class="lista" id="lista"></div>
   </section>
 </div>
+<p class="nota">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Il prezzo completo si calcola nel configuratore del modello.</p>
+</main>
 
-<footer class="site">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Il prezzo completo si calcola nel configuratore del modello.</footer>
-</div>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Contatti</h4><p>Telefono (+39) 015 9867755</p><p>Martedì–Venerdì 9:00–12:30 / 14:00–18:30</p><p>Sabato 9:00–12:30</p></div>
+      <div><h4>Informazioni</h4><p><a href="https://nordaffari.com/">Privacy</a></p><p><a href="https://nordaffari.com/configuratore">Configuratore</a></p></div>
+    </div>
+    <p class="legal">Nuova Nordaffari srl · Via Torino 13 · 13862 Brusnengo (BI) · P.IVA 02059380028</p>
+  </div>
+</footer>
 <script src="assets/trova.js"></script>
 </body>
 </html>

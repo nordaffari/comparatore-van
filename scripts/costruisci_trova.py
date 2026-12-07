@@ -31,6 +31,9 @@ TIPI = ["minivan", "van540", "van600", "van636", "semi_stretto", "semi_largo", "
 MECCANICA = {"Fiat": "Stellantis", "Citroen": "Stellantis", "Peugeot": "Stellantis",
              "Ford": "Ford", "Mercedes": "Mercedes", "VW": "VW", "Renault": "Renault"}
 
+# Marchi esclusi per ora dalla pagina (Andrea, 7 dic 2026)
+ESCLUSI = {"Clever"}
+
 FILE_ALTRI = {
     "Challenger": "configuratore-Challenger.xlsx",
     "Dethleffs": "configuratore-dethleffs.xlsx",
@@ -187,7 +190,7 @@ def main():
     validi, visti = [], set()
     for r in out:
         k = (r.get("marca_configuratore", r["marca"]), r["nome"])
-        if k in visti:
+        if r["marca"] in ESCLUSI or k in visti:
             continue
         visti.add(k)
         r.update(corr.get(f"{r.get('marca_configuratore', r['marca'])}|{r['nome']}", {}))
