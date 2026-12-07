@@ -118,13 +118,22 @@ function doppioRange(el,min,max,step,label,onInput){
 
 let MOD=[], S, R={};
 
+// Slider numerici: chiave, campo (o funzione), passo, arrotondamento dei limiti, formato
+const metriCm=cm=>(cm/100).toFixed(2).replace('.',',')+' m';
+const RANGES=[
+  {k:'len',nome:'Lunghezza',v:m=>m.lunghezza_cm,step:1,arr:10,fmt:metriCm},
+  {k:'larg',nome:'Larghezza',v:m=>m.larghezza_cm,step:1,arr:1,fmt:metriCm},
+  {k:'alt',nome:'Altezza',v:m=>m.altezza_cm,step:1,arr:1,fmt:metriCm},
+  {k:'viaggio',nome:'Posti viaggio',v:m=>m.viaggio,step:1,arr:1,fmt:n=>n+(n===1?' posto':' posti')},
+  // con la casella "tetto sollevabile" spuntata, i van con il tetto a richiesta contano 2 letti pronti in piu'
+  {k:'pronti',nome:'Letti sempre pronti',v:m=>m.pronti+(S.extra.has('tetto')&&m.tetto_opz?2:0),step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
+  {k:'prezzo',nome:'Prezzo',v:m=>m.prezzo,step:500,arr:1000,fmt:v=>eur(v)},
+];
+
 function filtra(salta){
-  const [t0,t1]=R.tipo.get(), [l0,l1]=R.len.get(), [p0,p1]=R.prezzo.get();
+  const lim=RANGES.map(r=>[r,R[r.k].get()]);
   return MOD.filter(m=>{
-    const ti=TIPI.findIndex(t=>t.id===m.tipo);
-    if(salta!=='tipo'&&(ti<t0||ti>t1))return false;
-    if(salta!=='len'&&(m.lunghezza_cm<l0||m.lunghezza_cm>l1))return false;
-    if(salta!=='prezzo'&&(m.prezzo<p0||m.prezzo>p1))return false;
+    for(const [r,[a,b]] of lim)if(salta!==r.k){const x=r.v(m);if(x<a||x>b)return false}
     if(salta!=='letti'&&!S.letti.has(m.letti))return false;
     if(salta!=='mecc'&&!S.mecc.has(m.meccanica))return false;
     if(salta!=='bagno'&&!S.bagno.has(m.bagno))return false;
@@ -133,25 +142,6 @@ function filtra(salta){
   });
 }
 
-// Tipologia e lunghezza si tengono per mano: chi si muove trascina l'altro.
-// Scelte le tipologie, la lunghezza si stringe a quella dei loro modelli;
-// scelta la lunghezza, le maniglie della tipologia vanno sulla prima e
-// sull'ultima tipologia che ha modelli in quell'intervallo, ma senza uscire
-// dalla scelta fatta a mano (S.sceltaTipo): riallargando la lunghezza le
-// tipologie tolte dalla lunghezza tornano.
-function segueLunghezza(){
-  const [t0,t1]=S.sceltaTipo=R.tipo.get();
-  const cm=MOD.filter(m=>{const i=TIPI.findIndex(t=>t.id===m.tipo);return i>=t0&&i<=t1}).map(m=>m.lunghezza_cm);
-  if(t0===0&&t1===TIPI.length-1)R.len.set(...S.dLen);
-  else if(cm.length)R.len.set(Math.min(...cm),Math.max(...cm));
-}
-function segueTipo(){
-  const [l0,l1]=R.len.get();
-  const idx=MOD.filter(m=>m.lunghezza_cm>=l0&&m.lunghezza_cm<=l1).map(m=>TIPI.findIndex(t=>t.id===m.tipo));
-  if(!idx.length)return;
-  const [t0,t1]=S.sceltaTipo, dentro=idx.filter(i=>i>=t0&&i<=t1), usa=dentro.length?dentro:idx;
-  R.tipo.set(Math.min(...usa),Math.max(...usa));
-}
 
 function caselle(el,diz,campo,set,accese=true){
   const presenti=Object.keys(diz).filter(k=>campo?MOD.some(m=>m[campo]===k):MOD.some(m=>m[k]));
@@ -166,18 +156,19 @@ function caselle(el,diz,campo,set,accese=true){
 
 function aggiorna(){
   const ris=filtra();
-  // tipologie: fuori intervallo spariscono, quelle senza modelli con gli altri filtri si spengono
-  const [t0,t1]=R.tipo.get();
-  const perTipo=filtra('tipo');
+  // tipologie: compaiono e spariscono secondo i modelli rimasti con i filtri
+  let visibili=0;
   document.querySelectorAll('.tipo').forEach((el,i)=>{
-    const n=perTipo.filter(m=>m.tipo===TIPI[i].id).length;
-    el.classList.toggle('via',i<t0||i>t1);
-    el.classList.toggle('vuoto',n===0);
-    el.querySelector('span').textContent=MOD.some(m=>m.tipo===TIPI[i].id)?n:'in arrivo';
+    const n=ris.filter(m=>m.tipo===TIPI[i].id).length;
+    el.classList.toggle('via',n===0);
+    el.querySelector('span').textContent=n;
+    if(n)visibili++;
   });
-  $('v-tipo').textContent=t0===t1?TIPI[t0].nome:`${TIPI[t0].nome} → ${TIPI[t1].nome}`;
-  const [l0,l1]=R.len.get(); $('v-len').textContent=`${metri(l0)} – ${metri(l1)}`;
-  const [p0,p1]=R.prezzo.get(); $('v-prezzo').textContent=`${eur(p0)} – ${eur(p1)}`;
+  $('v-tipo').textContent=visibili===TIPI.length?'tutte':`${visibili} di ${TIPI.length}`;
+  for(const r of RANGES){
+    const [a,b]=R[r.k].get();
+    $('v-'+r.k).textContent=a===b?r.fmt(a):`${r.fmt(a)} – ${r.fmt(b)}`;
+  }
   // conteggi accanto a ogni casella, con tutti gli altri filtri applicati
   for(const [id,campo,chiave] of [['f-letti','letti','letti'],['f-bagno','bagno','bagno'],['f-mecc','meccanica','mecc']]){
     const base=filtra(chiave);
@@ -205,7 +196,7 @@ function aggiorna(){
   $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
       <div class="prezzo"><small>da</small><b>${eur(m.prezzo)}</b></div>
-      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?'<span class="pill muted">Tetto sollevabile</span>':''}<span class="pill muted">${esc(m.telaio)}</span></div>
+      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${m.tetto_opz?' (+2 con tetto)':''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?'<span class="pill muted">Tetto sollevabile</span>':''}<span class="pill muted">${esc(m.telaio)}</span></div>
       <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
     </article>`).join('')
     :'<p class="empty">Nessun camper con questi filtri. Allarga un intervallo o spunta qualche casella in più.</p>';
@@ -216,7 +207,7 @@ function aggiorna(){
 function salva(){
   const p=new URLSearchParams();
   const d=(k,[a,b],[mi,ma])=>{if(a!==mi||b!==ma)p.set(k,a+'-'+b)};
-  d('tipo',R.tipo.get(),[0,TIPI.length-1]); d('len',R.len.get(),S.dLen); d('prezzo',R.prezzo.get(),S.dPrezzo);
+  for(const r of RANGES)d(r.k,R[r.k].get(),S.dom[r.k]);
   if(S.letti.size<S.tuttiLetti.length)p.set('letti',[...S.letti].join(','));
   if(S.mecc.size<S.tutteMecc.length)p.set('mecc',[...S.mecc].join(','));
   if(S.bagno.size<S.tuttiBagni.length)p.set('bagno',[...S.bagno].join(','));
@@ -227,8 +218,7 @@ function salva(){
 function carica(){
   const p=new URLSearchParams(location.hash.slice(1));
   const r=(k,api)=>{const v=(p.get(k)||'').split('-').map(Number);if(v.length===2&&v.every(Number.isFinite))api.set(v[0],v[1])};
-  r('tipo',R.tipo); r('len',R.len); r('prezzo',R.prezzo);
-  S.sceltaTipo=R.tipo.get();
+  for(const x of RANGES)r(x.k,R[x.k]);
   for(const [k,set,id] of [['letti',S.letti,'f-letti'],['bagno',S.bagno,'f-bagno'],['mecc',S.mecc,'f-mecc'],['con',S.extra,'f-extra']]){
     if(!p.has(k))continue;
     const v=new Set(p.get(k).split(','));
@@ -241,15 +231,14 @@ function carica(){
 fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   MOD=dati;
   $('tipi').innerHTML=TIPI.map(t=>`<div class="tipo">${sagoma(t)}<b>${esc(t.nome)}</b><span></span></div>`).join('');
-  const lens=MOD.map(m=>m.lunghezza_cm), prezzi=MOD.map(m=>m.prezzo);
-  const dLen=[Math.floor(Math.min(...lens)/10)*10,Math.ceil(Math.max(...lens)/10)*10];
-  const dPrezzo=[Math.floor(Math.min(...prezzi)/1000)*1000,Math.ceil(Math.max(...prezzi)/1000)*1000];
-  S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),dLen,dPrezzo};
-  R.tipo=doppioRange($('r-tipo'),0,TIPI.length-1,1,'Tipologia',()=>{segueLunghezza();aggiorna()});
-  R.len=doppioRange($('r-len'),dLen[0],dLen[1],1,'Lunghezza',()=>{segueTipo();aggiorna()});
-  R.prezzo=doppioRange($('r-prezzo'),dPrezzo[0],dPrezzo[1],500,'Prezzo',aggiorna);
-  $('s-len').innerHTML=`<span>${metri(dLen[0])}</span><span>${metri(dLen[1])}</span>`;
-  $('s-prezzo').innerHTML=`<span>${eur(dPrezzo[0])}</span><span>${eur(dPrezzo[1])}</span>`;
+  S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),dom:{}};
+  for(const r of RANGES){
+    // per i letti pronti il massimo tiene conto del tetto sollevabile a richiesta
+    const val=MOD.map(m=>r.k==='pronti'?m.pronti+(m.tetto_opz?2:0):r.v(m));
+    const d=S.dom[r.k]=[Math.floor(Math.min(...val)/r.arr)*r.arr,Math.ceil(Math.max(...val)/r.arr)*r.arr];
+    R[r.k]=doppioRange($('r-'+r.k),d[0],d[1],r.step,r.nome,aggiorna);
+    $('s-'+r.k).innerHTML=`<span>${r.fmt(d[0])}</span><span>${r.fmt(d[1])}</span>`;
+  }
   S.tuttiLetti=caselle($('f-letti'),LETTI,'letti',S.letti);
   S.tutteMecc=caselle($('f-mecc'),MECCANICA,'meccanica',S.mecc);
   S.tuttiBagni=caselle($('f-bagno'),BAGNI,'bagno',S.bagno);
@@ -257,13 +246,15 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   S.tuttiLetti.forEach(k=>S.letti.add(k)); S.tutteMecc.forEach(k=>S.mecc.add(k)); S.tuttiBagni.forEach(k=>S.bagno.add(k));
   carica();
   $('o-sort').addEventListener('change',aggiorna);
-  $('reset').addEventListener('click',()=>{
-    R.tipo.set(0,TIPI.length-1); R.len.set(...dLen); R.prezzo.set(...dPrezzo); S.sceltaTipo=R.tipo.get();
+  const azzera=()=>{
+    for(const r of RANGES)R[r.k].set(...S.dom[r.k]);
     for(const [set,all,id] of [[S.letti,S.tuttiLetti,'f-letti'],[S.bagno,S.tuttiBagni,'f-bagno'],[S.mecc,S.tutteMecc,'f-mecc']]){
       all.forEach(k=>set.add(k)); $(id).querySelectorAll('input').forEach(i=>i.checked=true);
     }
     S.extra.clear(); $('f-extra').querySelectorAll('input').forEach(i=>i.checked=false);
     aggiorna();
-  });
+  };
+  $('reset').addEventListener('click',azzera);
+  $('azzera').addEventListener('click',azzera);
   aggiorna();
 }).catch(e=>{$('lista').innerHTML='<p class="empty">Dati non disponibili.</p>';console.error(e)});

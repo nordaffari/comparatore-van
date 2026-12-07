@@ -50,6 +50,10 @@ main{padding-block:16px 56px}
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
 .filtri{display:grid;gap:16px}
 .panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px}
+.azzera-bar{display:flex;justify-content:flex-end}
+.azzera{font:inherit;font-weight:700;font-size:14px;color:var(--blu);background:#fff;border:2px solid var(--blu);border-radius:8px;padding:8px 16px;cursor:pointer}
+.azzera:hover{background:var(--blu);color:#fff}
+.sub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px;font-weight:700;font-size:14px;color:var(--ink)}
 .f-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
 h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px}
 h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--giallo);color:var(--blu);font-size:13px;font-weight:900;flex:none}
@@ -64,7 +68,7 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 .tipo span{font-size:12px;font-weight:700;color:var(--blu)}
 .tipo.vuoto{opacity:.25}
 .tipo.vuoto span{color:#B42318}
-.tipo.via{opacity:.08;filter:grayscale(1);transform:scale(.85)}
+.tipo.via{display:none}
 .tipo .carro{fill:var(--white);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .tipo .vetro{fill:var(--blu-soft);stroke:currentColor;stroke-width:1.4}
 .tipo .riga{fill:none;stroke:var(--giallo);stroke-width:3}
@@ -152,44 +156,63 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 <main class="wrap">
 <div class="layout">
   <div class="filtri">
+    <div class="azzera-bar"><button type="button" class="azzera" id="azzera">Azzera filtri</button></div>
+
     <section class="panel" aria-labelledby="h-tipo">
-      <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologia</h2><span class="f-val" id="v-tipo"></span></div>
-      <p class="hint">Sposta le due maniglie: le tipologie fuori dall'intervallo spariscono e la lunghezza si adegua.</p>
+      <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologie</h2><span class="f-val" id="v-tipo"></span></div>
+      <p class="hint">Le tipologie compaiono e spariscono secondo misure e filtri che scegli.</p>
       <div class="tipi" id="tipi"></div>
-      <div class="range" id="r-tipo"></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-len">
-      <div class="f-head"><h2 id="h-len"><span class="n">2</span>Lunghezza</h2><span class="f-val" id="v-len"></span></div>
+    <section class="panel" aria-labelledby="h-misure">
+      <div class="f-head"><h2 id="h-misure"><span class="n">2</span>Misure</h2></div>
+      <div class="sub"><span>Lunghezza</span><span class="f-val" id="v-len"></span></div>
       <div class="range" id="r-len"></div>
       <div class="scala" id="s-len"></div>
+      <div class="sub"><span>Larghezza</span><span class="f-val" id="v-larg"></span></div>
+      <div class="range" id="r-larg"></div>
+      <div class="scala" id="s-larg"></div>
+      <div class="sub"><span>Altezza</span><span class="f-val" id="v-alt"></span></div>
+      <div class="range" id="r-alt"></div>
+      <div class="scala" id="s-alt"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-posti">
+      <div class="f-head"><h2 id="h-posti"><span class="n">3</span>Posti</h2></div>
+      <div class="sub"><span>Posti viaggio</span><span class="f-val" id="v-viaggio"></span></div>
+      <div class="range" id="r-viaggio"></div>
+      <div class="scala" id="s-viaggio"></div>
+      <div class="sub"><span>Letti sempre pronti</span><span class="f-val" id="v-pronti"></span></div>
+      <div class="range" id="r-pronti"></div>
+      <div class="scala" id="s-pronti"></div>
+      <p class="hint">Sempre pronti: letto fisso, tetto sollevabile, letti a castello, basculante. I letti da trasformare (dinette) sono indicati in ogni risultato.</p>
     </section>
 
     <section class="panel" aria-labelledby="h-letti">
-      <div class="f-head"><h2 id="h-letti"><span class="n">3</span>Letti</h2><span class="f-val" id="v-letti"></span></div>
+      <div class="f-head"><h2 id="h-letti"><span class="n">4</span>Letti</h2><span class="f-val" id="v-letti"></span></div>
       <p class="hint">Lascia spuntati tutti i letti che ti vanno bene.</p>
       <div class="flag" id="f-letti"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-bagno">
-      <div class="f-head"><h2 id="h-bagno"><span class="n">4</span>Bagno</h2><span class="f-val" id="v-bagno"></span></div>
+      <div class="f-head"><h2 id="h-bagno"><span class="n">5</span>Bagno</h2><span class="f-val" id="v-bagno"></span></div>
       <p class="hint">Lascia spuntati i tipi di bagno che ti vanno bene.</p>
       <div class="flag" id="f-bagno"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-mecc">
-      <div class="f-head"><h2 id="h-mecc"><span class="n">5</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
+      <div class="f-head"><h2 id="h-mecc"><span class="n">6</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
       <div class="flag" id="f-mecc"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-extra">
-      <div class="f-head"><h2 id="h-extra"><span class="n">6</span>Dotazioni</h2><span class="f-val" id="v-extra"></span></div>
+      <div class="f-head"><h2 id="h-extra"><span class="n">7</span>Dotazioni</h2><span class="f-val" id="v-extra"></span></div>
       <p class="hint">Spunta solo quello che vuoi per forza.</p>
       <div class="flag" id="f-extra"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-prezzo">
-      <div class="f-head"><h2 id="h-prezzo"><span class="n">7</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
+      <div class="f-head"><h2 id="h-prezzo"><span class="n">8</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
       <div class="range" id="r-prezzo"></div>
       <div class="scala" id="s-prezzo"></div>
     </section>

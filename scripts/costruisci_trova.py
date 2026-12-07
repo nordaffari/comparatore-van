@@ -40,6 +40,9 @@ ESCLUSI = {"Clever"}
 CAMBIO_AUTO = re.compile(r"cambio automatic|automatico a \d|\bE?AT8\b|9G-TRONIC", re.I)
 CAMBIO_ESCLUDI = re.compile(r"clima|commutaz|frenata|look|cerchi|infotainment|pacchett|safety|\bsat\b", re.I)
 BAGNO_VAN = {"separata": "centrale", "con bagno": "classico"}
+# misure dei van per telaio quando non ci sono dati del modello (stime)
+MISURE_TELAIO = {"Fiat": (205, 265), "Citroen": (205, 265), "Peugeot": (205, 265), "Ford": (206, 280),
+                 "Mercedes": (202, 280), "VW": (204, 280), "Renault": (196, 205)}
 
 FILE_ALTRI = {
     "Challenger": "configuratore-Challenger.xlsx",
@@ -120,6 +123,34 @@ def bagno_da(marca, nome, bagni):
         if not base or nome == base or nome.startswith(base + " "):
             return bagni[k]
     return None
+
+
+def da_prefisso(marca, nome, diz):
+    for k in sorted((k for k in diz if k.startswith(marca + "|")), key=len, reverse=True):
+        base = k.split("|", 1)[1]
+        if nome == base or nome.startswith(base + " ") or nome.startswith(base):
+            return diz[k]
+    return {}
+
+
+def posti_e_misure(r, pm):
+    """Larghezza, altezza, posti viaggio, letti sempre pronti e trasformabili."""
+    v = da_prefisso(r.get("marca_configuratore", r["marca"]), r["nome"], pm)
+    larg, alt = MISURE_TELAIO.get(r["telaio"], (205, 265))
+    if re.search(r"\bH3\b|tetto alto", r["nome"], re.I):
+        alt = 285
+    if r["letti"] == "castello_matr" or re.search(r"2 ?Win Vario", r["nome"], re.I):
+        pronti, trasf = 4, 1  # matrimoniali a castello, o basculante sopra il letto in coda
+    elif r["letti"] == "dinette":
+        pronti, trasf = 0, 2
+    elif r["tipo"] == "minivan":
+        pronti, trasf = 2, 2
+    else:
+        pronti, trasf = 2, 1  # letto in coda + dinette (il +1 si conta sempre)
+    r.update({"larghezza_cm": v.get("larg", larg), "altezza_cm": v.get("alt", alt), "viaggio": v.get("viaggio", 4),
+              "pronti": v.get("pronti", pronti), "trasf": v.get("trasf", trasf)})
+    if v.get("stima") or "larg" not in v:
+        r["misure_stimate"] = True
 
 
 def chiave_lunghezza(marca, nome, lun):
@@ -210,6 +241,7 @@ def main():
     leggi = lambda n: {k: v for k, v in json.loads((ROOT / "data" / n).read_text()).items() if not k.startswith("_")}
     corr, lun, listini = leggi("trova_correzioni.json"), leggi("trova_lunghezze.json"), leggi("trova_dethleffs_listini.json")
     bagni = leggi("trova_bagni.json")
+    pm = leggi("trova_posti_misure.json")
     out, scartati = [], []
     for m in g["modelli"]:
         cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
@@ -218,6 +250,8 @@ def main():
                     "lunghezza_cm": cm, "letti": lt, "telaio": m["telaio"], "prezzo": m["prezzo"],
                     "bagno": BAGNO_VAN.get(m.get("bagno"), m.get("bagno")),
                     "tetto": m["letti"] == "soffietto" or any("tetto" in r[2] for r in m.get("righe", [])),
+                    # tetto a richiesta (a pagamento): con la casella "tetto" i letti pronti salgono di 2
+                    "tetto_opz": m["letti"] != "soffietto" and any("tetto" in r[2] and r[1] for r in m.get("righe", [])),
                     "automatico": (m.get("cambio") or {}).get("automatico") is not None})
     for marca, f in FILE_ALTRI.items():
         p = CARTELLA / f
@@ -235,6 +269,7 @@ def main():
         if r["letti"] == "castello":
             r["letti"] = tipo_castello(r["nome"], r["serie"])
         r["meccanica"] = MECCANICA.get(r["telaio"], r["telaio"])
+        posti_e_misure(r, pm)
         if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
             scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")
             continue
