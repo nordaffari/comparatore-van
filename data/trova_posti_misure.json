@@ -422,16 +422,16 @@
   "larg": 235,
   "alt": 295,
   "viaggio": 4,
-  "pronti": 2,
-  "trasf": 2,
+  "pronti": 4,
+  "trasf": 0,
   "stima": true
  },
  "Challenger|3057": {
   "larg": 235,
   "alt": 295,
   "viaggio": 4,
-  "pronti": 2,
-  "trasf": 2,
+  "pronti": 4,
+  "trasf": 0,
   "stima": true
  },
  "Challenger|C194": {
@@ -520,7 +520,7 @@
  "VanLine|CAMPSTER": {
   "larg": 192,
   "alt": 199,
-  "viaggio": 5,
+  "viaggio": 4,
   "pronti": 2,
   "trasf": 2,
   "stima": true
