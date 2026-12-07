@@ -1,5 +1,5 @@
 {
- "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo, bagno, tetto, automatico. Letti Sunlight dai listini pubblici 2027 (letto posteriore) e da camperonline.it.",
+ "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo, bagno, tetto, automatico. Letti Sunlight dai listini pubblici 2027 (letto posteriore) e da camperonline.it. tetto_aftermarket: tetto montato dopo la consegna (Cliff ROOT: Sky Up 6900 euro, Andrea 2026-12-07), trattato come a richiesta ma segnalato nelle schede.",
  "Sunlight|T 58 Fiat": {
   "letti": "longitudinali"
  },
@@ -62,5 +62,20 @@
  },
  "Challenger|C256 Break Citroen": {
   "letti": "castello_long"
+ },
+ "Sunlight|Cliff 540 ROOT Peugeot": {
+  "tetto": true,
+  "tetto_opz": true,
+  "tetto_aftermarket": 6900
+ },
+ "Sunlight|Cliff 600 ROOT Peugeot": {
+  "tetto": true,
+  "tetto_opz": true,
+  "tetto_aftermarket": 6900
+ },
+ "Sunlight|Cliff 640 ROOT Peugeot": {
+  "tetto": true,
+  "tetto_opz": true,
+  "tetto_aftermarket": 6900
  }
 }
