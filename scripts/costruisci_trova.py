@@ -10,6 +10,9 @@ Uso: python3 scripts/costruisci_trova.py [cartella dei configuratori]
   (Dethleffs) si usa data/trova_dethleffs_listini.json, ricavato SOLO dalle
   righe "Prezzo (IVA inclusa)", lunghezza e larghezza dei listini pubblici.
 - Lunghezze mancanti: data/trova_lunghezze.json. Correzioni: data/trova_correzioni.json.
+- Bagno: van da guidato.json ("separata" = bagno centrale tipo R); gli altri da
+  data/trova_bagni.json. Tetto sollevabile: van con la voce "tetto" e minivan.
+  Cambio automatico: van da guidato.json, altri dalle righe di F2 (o dai listini Dethleffs).
 
 Tipologie (regole di Andrea, dic. 2026):
 - semintegrale slim: Challenger "Profilati Slim" (serie S e X), Sunlight
@@ -33,6 +36,10 @@ MECCANICA = {"Fiat": "Stellantis", "Citroen": "Stellantis", "Peugeot": "Stellant
 
 # Marchi esclusi per ora dalla pagina (Andrea, 7 dic 2026)
 ESCLUSI = {"Clever"}
+
+CAMBIO_AUTO = re.compile(r"cambio automatic|automatico a \d|\bE?AT8\b|9G-TRONIC", re.I)
+CAMBIO_ESCLUDI = re.compile(r"clima|commutaz|frenata|look|cerchi|infotainment|pacchett|safety|\bsat\b", re.I)
+BAGNO_VAN = {"separata": "centrale", "con bagno": "classico"}
 
 FILE_ALTRI = {
     "Challenger": "configuratore-Challenger.xlsx",
@@ -107,6 +114,14 @@ def tipo_castello(*testi):
     return "castello_trasv"
 
 
+def bagno_da(marca, nome, bagni):
+    for k in sorted((k for k in bagni if k.startswith(marca + "|")), key=len, reverse=True):
+        base = k.split("|", 1)[1]
+        if not base or nome == base or nome.startswith(base + " "):
+            return bagni[k]
+    return None
+
+
 def chiave_lunghezza(marca, nome, lun):
     # "240 Graphite Edition Ford" -> "Challenger|240 Graphite Edition"
     for k in sorted((k for k in lun if k.startswith(marca + "|")), key=len, reverse=True):
@@ -117,12 +132,14 @@ def chiave_lunghezza(marca, nome, lun):
     return None, False
 
 
-def leggi_altri(marca, percorso, lun, listini):
+def leggi_altri(marca, percorso, lun, listini, bagni):
     wb = openpyxl.load_workbook(percorso, data_only=True)
     f1, f2 = wb.worksheets[0], wb.worksheets[1]
     colonne = {str(v.value).strip(): i for i, v in enumerate(f2[1]) if i > 0 and v.value}
-    mecc, sez = [], None
+    mecc, sez, auto = [], None, set()
     for r in f2.iter_rows(min_row=2, values_only=True):
+        if r[0] and CAMBIO_AUTO.search(str(r[0])) and not CAMBIO_ESCLUDI.search(str(r[0])):
+            auto |= {i for i, v in enumerate(r) if i > 0 and isinstance(v, (int, float)) and v >= 0}
         if r[0] in ("MECCANICHE", "ACCESSORI"):
             sez = r[0]
             continue
@@ -165,6 +182,10 @@ def leggi_altri(marca, percorso, lun, listini):
             "telaio": telaio(nome, serie, motore, lst and lst["telaio"]),
             "prezzo": prezzo,
             "marca_configuratore": marca,
+            "bagno": bagno_da(marca, nome, bagni),
+            "tetto": tipo == "minivan",
+            # i listini pubblici Dethleffs offrono il cambio automatico su tutti i modelli
+            "automatico": bool(lst) or (c is not None and c in auto),
         }
         if stima:
             rec["lunghezza_stimata"] = True
@@ -188,16 +209,20 @@ def main():
     g = json.loads((ROOT / "data" / "guidato.json").read_text())
     leggi = lambda n: {k: v for k, v in json.loads((ROOT / "data" / n).read_text()).items() if not k.startswith("_")}
     corr, lun, listini = leggi("trova_correzioni.json"), leggi("trova_lunghezze.json"), leggi("trova_dethleffs_listini.json")
+    bagni = leggi("trova_bagni.json")
     out, scartati = [], []
     for m in g["modelli"]:
         cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
         lt = tipo_castello(m["nome"], m.get("serie"), m.get("descrizione")) if m["letti"] == "castello" else m["letti"]
         out.append({"marca": m["marca"], "nome": m["nome"], "serie": m.get("serie") or "", "tipo": tipo_van(m, cm),
-                    "lunghezza_cm": cm, "letti": lt, "telaio": m["telaio"], "prezzo": m["prezzo"]})
+                    "lunghezza_cm": cm, "letti": lt, "telaio": m["telaio"], "prezzo": m["prezzo"],
+                    "bagno": BAGNO_VAN.get(m.get("bagno"), m.get("bagno")),
+                    "tetto": m["letti"] == "soffietto" or any("tetto" in r[2] for r in m.get("righe", [])),
+                    "automatico": (m.get("cambio") or {}).get("automatico") is not None})
     for marca, f in FILE_ALTRI.items():
         p = CARTELLA / f
         if p.exists():
-            out += leggi_altri(marca, p, lun, listini)
+            out += leggi_altri(marca, p, lun, listini, bagni)
         else:
             print(f"manca {p}")
     validi, visti = [], set()
@@ -224,6 +249,10 @@ def main():
         if n:
             print(f"  {t}: {len(n)}, {min(r['lunghezza_cm'] for r in n)}-{max(r['lunghezza_cm'] for r in n)} cm, "
                   f"{min(r['prezzo'] for r in n)}-{max(r['prezzo'] for r in n)} EUR")
+    senza_bagno = [f"{r['marca']} {r['nome']}" for r in validi if not r.get("bagno")]
+    if senza_bagno:
+        print("bagno non classificato:", "; ".join(senza_bagno))
+    print("con tetto sollevabile:", sum(r["tetto"] for r in validi), "- con cambio automatico:", sum(r["automatico"] for r in validi))
     stimati = [f"{r['marca']} {r['nome']}" for r in validi if r.get("lunghezza_stimata")]
     if stimati:
         print("lunghezza stimata:", "; ".join(stimati))

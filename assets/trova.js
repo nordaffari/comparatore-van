@@ -1,5 +1,5 @@
 // Trova il camper: si parte da tutti i modelli e si restringe con i filtri
-// (tipologia, lunghezza, letti, meccanica, prezzo). Ogni risultato porta al
+// (tipologia, lunghezza, letti, bagno, meccanica, dotazioni, prezzo). Ogni risultato porta al
 // configuratore di nordaffari.com per il prezzo completo.
 const $=id=>document.getElementById(id);
 const eur=v=>'€ '+String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
@@ -34,6 +34,20 @@ const LETTI={
   castello_matr:['Letti matrimoniali a castello','tipo Dethleffs KS Active, Challenger V114 M'],
   dinette:['Dinette in coda','salotto trasformabile'],
   soffietto:['Letto nel tetto','minivan con tetto sollevabile'],
+};
+const BAGNI={
+  senza:['Senza bagno','minivan'],
+  classico:['Classico','tendina doccia e porta a battente'],
+  impermeabile:['Classico impermeabile','senza tendina doccia'],
+  vario:['Vario','parete girevole, doccia separabile'],
+  centrale:['Centrale tipo "R"','porte girevoli e maxi doccia sul corridoio'],
+  contrapposti:['Bagno e doccia contrapposti','tipo Challenger 337'],
+  doccia_separata:['Con doccia separata','tipo Challenger C256'],
+};
+// dotazioni: caselle spente di partenza, se spuntate restano solo i modelli che le hanno
+const EXTRA={
+  tetto:['Con tetto sollevabile','di serie o a richiesta'],
+  automatico:['Con cambio automatico','di serie o a richiesta'],
 };
 const MECCANICA={
   Stellantis:['Stellantis','Fiat, Citroën, Peugeot'],
@@ -112,13 +126,15 @@ function filtra(salta){
     if(salta!=='prezzo'&&(m.prezzo<p0||m.prezzo>p1))return false;
     if(salta!=='letti'&&!S.letti.has(m.letti))return false;
     if(salta!=='mecc'&&!S.mecc.has(m.meccanica))return false;
+    if(salta!=='bagno'&&!S.bagno.has(m.bagno))return false;
+    for(const k of S.extra)if(salta!==k&&!m[k])return false;
     return true;
   });
 }
 
-function caselle(el,diz,campo,set){
-  const presenti=Object.keys(diz).filter(k=>MOD.some(m=>m[campo]===k));
-  el.innerHTML=presenti.map(k=>`<label data-k="${k}"><input type="checkbox" value="${k}" checked><span>${esc(diz[k][0])}<small>${esc(diz[k][1])}</small></span><em></em></label>`).join('');
+function caselle(el,diz,campo,set,accese=true){
+  const presenti=Object.keys(diz).filter(k=>campo?MOD.some(m=>m[campo]===k):MOD.some(m=>m[k]));
+  el.innerHTML=presenti.map(k=>`<label data-k="${k}"><input type="checkbox" value="${k}"${accese?' checked':''}><span>${esc(diz[k][0])}<small>${esc(diz[k][1])}</small></span><em></em></label>`).join('');
   el.addEventListener('change',e=>{
     const v=e.target.value;
     e.target.checked?set.add(v):set.delete(v);
@@ -142,7 +158,7 @@ function aggiorna(){
   const [l0,l1]=R.len.get(); $('v-len').textContent=`${metri(l0)} – ${metri(l1)}`;
   const [p0,p1]=R.prezzo.get(); $('v-prezzo').textContent=`${eur(p0)} – ${eur(p1)}`;
   // conteggi accanto a ogni casella, con tutti gli altri filtri applicati
-  for(const [id,campo,set,chiave] of [['f-letti','letti',S.letti,'letti'],['f-mecc','meccanica',S.mecc,'mecc']]){
+  for(const [id,campo,chiave] of [['f-letti','letti','letti'],['f-bagno','bagno','bagno'],['f-mecc','meccanica','mecc']]){
     const base=filtra(chiave);
     $(id).querySelectorAll('label').forEach(l=>{
       const n=base.filter(m=>m[campo]===l.dataset.k).length;
@@ -150,8 +166,15 @@ function aggiorna(){
       l.classList.toggle('zero',n===0);
     });
   }
+  $('f-extra').querySelectorAll('label').forEach(l=>{
+    const k=l.dataset.k, n=filtra(k).filter(m=>m[k]).length;
+    l.querySelector('em').textContent=n;
+    l.classList.toggle('zero',n===0);
+  });
   $('v-letti').textContent=`${S.letti.size} di ${S.tuttiLetti.length}`;
   $('v-mecc').textContent=`${S.mecc.size} di ${S.tutteMecc.length}`;
+  $('v-bagno').textContent=`${S.bagno.size} di ${S.tuttiBagni.length}`;
+  $('v-extra').textContent=S.extra.size?[...S.extra].map(k=>EXTRA[k][0].replace('Con ','')).join(', '):'nessuna richiesta';
   // risultati
   $('n-res').textContent=ris.length;
   const ord=$('o-sort').value;
@@ -161,7 +184,7 @@ function aggiorna(){
   $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
       <div class="prezzo"><small>da</small><b>${eur(m.prezzo)}</b></div>
-      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span><span class="pill muted">${esc(m.telaio)}</span></div>
+      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?'<span class="pill muted">Tetto sollevabile</span>':''}<span class="pill muted">${esc(m.telaio)}</span></div>
       <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
     </article>`).join('')
     :'<p class="empty">Nessun camper con questi filtri. Allarga un intervallo o spunta qualche casella in più.</p>';
@@ -175,6 +198,8 @@ function salva(){
   d('tipo',R.tipo.get(),[0,TIPI.length-1]); d('len',R.len.get(),S.dLen); d('prezzo',R.prezzo.get(),S.dPrezzo);
   if(S.letti.size<S.tuttiLetti.length)p.set('letti',[...S.letti].join(','));
   if(S.mecc.size<S.tutteMecc.length)p.set('mecc',[...S.mecc].join(','));
+  if(S.bagno.size<S.tuttiBagni.length)p.set('bagno',[...S.bagno].join(','));
+  if(S.extra.size)p.set('con',[...S.extra].join(','));
   if($('o-sort').value!=='prezzo')p.set('ord',$('o-sort').value);
   try{history.replaceState(null,'',p.toString()?'#'+p.toString():location.pathname+location.search)}catch(e){}
 }
@@ -182,7 +207,7 @@ function carica(){
   const p=new URLSearchParams(location.hash.slice(1));
   const r=(k,api)=>{const v=(p.get(k)||'').split('-').map(Number);if(v.length===2&&v.every(Number.isFinite))api.set(v[0],v[1])};
   r('tipo',R.tipo); r('len',R.len); r('prezzo',R.prezzo);
-  for(const [k,set,id] of [['letti',S.letti,'f-letti'],['mecc',S.mecc,'f-mecc']]){
+  for(const [k,set,id] of [['letti',S.letti,'f-letti'],['bagno',S.bagno,'f-bagno'],['mecc',S.mecc,'f-mecc'],['con',S.extra,'f-extra']]){
     if(!p.has(k))continue;
     const v=new Set(p.get(k).split(','));
     set.clear();
@@ -197,7 +222,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   const lens=MOD.map(m=>m.lunghezza_cm), prezzi=MOD.map(m=>m.prezzo);
   const dLen=[Math.floor(Math.min(...lens)/10)*10,Math.ceil(Math.max(...lens)/10)*10];
   const dPrezzo=[Math.floor(Math.min(...prezzi)/1000)*1000,Math.ceil(Math.max(...prezzi)/1000)*1000];
-  S={letti:new Set(),mecc:new Set(),dLen,dPrezzo};
+  S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),dLen,dPrezzo};
   R.tipo=doppioRange($('r-tipo'),0,TIPI.length-1,1,'Tipologia',aggiorna);
   R.len=doppioRange($('r-len'),dLen[0],dLen[1],5,'Lunghezza',aggiorna);
   R.prezzo=doppioRange($('r-prezzo'),dPrezzo[0],dPrezzo[1],500,'Prezzo',aggiorna);
@@ -205,14 +230,17 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   $('s-prezzo').innerHTML=`<span>${eur(dPrezzo[0])}</span><span>${eur(dPrezzo[1])}</span>`;
   S.tuttiLetti=caselle($('f-letti'),LETTI,'letti',S.letti);
   S.tutteMecc=caselle($('f-mecc'),MECCANICA,'meccanica',S.mecc);
-  S.tuttiLetti.forEach(k=>S.letti.add(k)); S.tutteMecc.forEach(k=>S.mecc.add(k));
+  S.tuttiBagni=caselle($('f-bagno'),BAGNI,'bagno',S.bagno);
+  caselle($('f-extra'),EXTRA,null,S.extra,false);
+  S.tuttiLetti.forEach(k=>S.letti.add(k)); S.tutteMecc.forEach(k=>S.mecc.add(k)); S.tuttiBagni.forEach(k=>S.bagno.add(k));
   carica();
   $('o-sort').addEventListener('change',aggiorna);
   $('reset').addEventListener('click',()=>{
     R.tipo.set(0,TIPI.length-1); R.len.set(...dLen); R.prezzo.set(...dPrezzo);
-    for(const [set,all,id] of [[S.letti,S.tuttiLetti,'f-letti'],[S.mecc,S.tutteMecc,'f-mecc']]){
+    for(const [set,all,id] of [[S.letti,S.tuttiLetti,'f-letti'],[S.bagno,S.tuttiBagni,'f-bagno'],[S.mecc,S.tutteMecc,'f-mecc']]){
       all.forEach(k=>set.add(k)); $(id).querySelectorAll('input').forEach(i=>i.checked=true);
     }
+    S.extra.clear(); $('f-extra').querySelectorAll('input').forEach(i=>i.checked=false);
     aggiorna();
   });
   aggiorna();

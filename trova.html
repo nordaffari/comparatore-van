@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trova il tuo camper — Nuova Nordaffari srl</title>
-<meta name="description" content="Non sai ancora marca e modello? Restringi tipologia, lunghezza, letti, meccanica e prezzo e scopri quali camper fanno per te, poi configurali.">
+<meta name="description" content="Non sai ancora marca e modello? Restringi tipologia, lunghezza, letti, bagno, meccanica, dotazioni e prezzo e scopri quali camper fanno per te, poi configurali.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&display=swap">
 <style>
@@ -145,7 +145,7 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
   <div class="wrap">
     <p class="briciole"><a href="https://nordaffari.com/">Home</a> › <a href="https://nordaffari.com/configuratore">Configuratore</a> › <b>Trova il tuo camper</b></p>
     <h1>Trova il tuo camper, <span>senza partire dal modello</span></h1>
-    <p>All'inizio tutti i nostri camper sono possibili. Stringi tipologia, lunghezza, letti, meccanica e prezzo: restano solo quelli che fanno per te, e da lì passi al configuratore per il prezzo completo.</p>
+    <p>All'inizio tutti i nostri camper sono possibili. Stringi tipologia, lunghezza, letti, bagno, meccanica, dotazioni e prezzo: restano solo quelli che fanno per te, e da lì passi al configuratore per il prezzo completo.</p>
   </div>
 </section>
 
@@ -171,13 +171,25 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
       <div class="flag" id="f-letti"></div>
     </section>
 
+    <section class="panel" aria-labelledby="h-bagno">
+      <div class="f-head"><h2 id="h-bagno"><span class="n">4</span>Bagno</h2><span class="f-val" id="v-bagno"></span></div>
+      <p class="hint">Lascia spuntati i tipi di bagno che ti vanno bene.</p>
+      <div class="flag" id="f-bagno"></div>
+    </section>
+
     <section class="panel" aria-labelledby="h-mecc">
-      <div class="f-head"><h2 id="h-mecc"><span class="n">4</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
+      <div class="f-head"><h2 id="h-mecc"><span class="n">5</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
       <div class="flag" id="f-mecc"></div>
     </section>
 
+    <section class="panel" aria-labelledby="h-extra">
+      <div class="f-head"><h2 id="h-extra"><span class="n">6</span>Dotazioni</h2><span class="f-val" id="v-extra"></span></div>
+      <p class="hint">Spunta solo quello che vuoi per forza.</p>
+      <div class="flag" id="f-extra"></div>
+    </section>
+
     <section class="panel" aria-labelledby="h-prezzo">
-      <div class="f-head"><h2 id="h-prezzo"><span class="n">5</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
+      <div class="f-head"><h2 id="h-prezzo"><span class="n">7</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
       <div class="range" id="r-prezzo"></div>
       <div class="scala" id="s-prezzo"></div>
     </section>

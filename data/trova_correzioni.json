@@ -1,5 +1,5 @@
 {
- "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo. Letti Sunlight dai listini pubblici 2027 (letto posteriore) e da camperonline.it.",
+ "_nota": "Correzioni a mano per Trova il camper, chiave 'Marca|Modello' come in F1. Campi: tipo, lunghezza_cm, letti, telaio, prezzo, bagno, tetto, automatico. Letti Sunlight dai listini pubblici 2027 (letto posteriore) e da camperonline.it.",
  "Sunlight|T 58 Fiat": {
   "letti": "longitudinali"
  },
@@ -57,7 +57,8 @@
  "Dethleffs|I 7027 RGS novità 27": {
   "prezzo": 97120,
   "lunghezza_cm": 740,
-  "telaio": "Fiat"
+  "telaio": "Fiat",
+  "automatico": true
  },
  "Challenger|C256 Break Citroen": {
   "letti": "castello_long"
