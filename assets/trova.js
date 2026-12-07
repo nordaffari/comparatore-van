@@ -135,8 +135,8 @@ function filtra(salta){
 
 // Tipologia e lunghezza si tengono per mano: chi si muove trascina l'altro.
 // Scelte le tipologie, la lunghezza si stringe a quella dei loro modelli;
-// scelta la lunghezza, le maniglie della tipologia vanno sulla prima e
-// sull'ultima tipologia che ha modelli in quell'intervallo.
+// scelta la lunghezza, le maniglie della tipologia si stringono sulla prima e
+// sull'ultima tipologia che ha modelli in quell'intervallo (mai si allargano).
 function segueLunghezza(){
   const [t0,t1]=R.tipo.get();
   const cm=MOD.filter(m=>{const i=TIPI.findIndex(t=>t.id===m.tipo);return i>=t0&&i<=t1}).map(m=>m.lunghezza_cm);
@@ -146,7 +146,10 @@ function segueLunghezza(){
 function segueTipo(){
   const [l0,l1]=R.len.get();
   const idx=MOD.filter(m=>m.lunghezza_cm>=l0&&m.lunghezza_cm<=l1).map(m=>TIPI.findIndex(t=>t.id===m.tipo));
-  if(idx.length)R.tipo.set(Math.min(...idx),Math.max(...idx));
+  if(!idx.length)return;
+  // la scelta gia' fatta sulla tipologia resta: la lunghezza puo' solo stringerla
+  const [t0,t1]=R.tipo.get(), dentro=idx.filter(i=>i>=t0&&i<=t1), usa=dentro.length?dentro:idx;
+  R.tipo.set(Math.min(...usa),Math.max(...usa));
 }
 
 function caselle(el,diz,campo,set,accese=true){
