@@ -13,10 +13,9 @@ Uso: python3 scripts/costruisci_trova.py [cartella dei configuratori]
 
 Tipologie (regole di Andrea, dic. 2026):
 - semintegrale slim: Challenger "Profilati Slim" (serie S e X), Sunlight
-  "semintegrali slim" (V60/V66/V67s), Dethleffs Just Van e Globebus
-  (profilati compatti, larghi 2,20 m);
+  "semintegrali slim" (V60/V66/V67s), Dethleffs Just Van (profilati compatti);
 - semintegrale largo: tutti gli altri profilati/semintegrali;
-- motorhome: integrali e motorhome; mansardato: mansardati.
+- motorhome: integrali, motorhome e tutti i Dethleffs Globebus; mansardato: mansardati.
 """
 import json
 import re
@@ -67,9 +66,9 @@ def tipo_altro(marca, tipologia, larghezza):
         return None  # i van arrivano da guidato.json
     if "mansard" in t:
         return "mansardato"
-    if "integral" in t and "semi" not in t or "motorhome" in t:
+    if "integral" in t and "semi" not in t or "motorhome" in t or "globebus" in t:
         return "motorhome"
-    if "slim" in t or "just van" in t or "globebus" in t or (larghezza and larghezza <= 222):
+    if "slim" in t or "just van" in t or (larghezza and larghezza <= 222):
         return "semi_stretto"
     if "profilat" in t or "semint" in t:
         return "semi_largo"
