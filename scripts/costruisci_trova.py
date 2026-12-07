@@ -98,7 +98,7 @@ def letti(*testi):
 def tipo_castello(*testi):
     """Divide i letti a castello nei quattro tipi chiesti da Andrea (7 dic 2026)."""
     t = " ".join(x or "" for x in testi).lower()
-    if re.search(r"matrimoniale a castello|sovrappost|doppio letto trasversale|\\bks\\b", t):
+    if re.search(r"matrimoniale a castello|sovrappost|doppio letto trasversale|\bks\b", t):
         return "castello_matr"
     if "f&s" in t:
         return "castello_fs"
