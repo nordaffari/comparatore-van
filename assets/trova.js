@@ -28,7 +28,10 @@ const LETTI={
   francese:['Letto alla francese','matrimoniale d\'angolo'],
   isola:['Letto a isola','matrimoniale centrale o nautico'],
   basculante:['Letto basculante','scende dal soffitto, maxi salone'],
-  castello:['Letti a castello','4 posti letto in coda'],
+  castello_trasv:['Letti singoli a castello trasversali','di traverso in coda'],
+  castello_fs:['Letti singoli a castello','tipo Challenger F&S'],
+  castello_long:['Letti singoli a castello longitudinali','tipo Challenger C256'],
+  castello_matr:['Letti matrimoniali a castello','tipo Dethleffs KS Active, Challenger V114 M'],
   dinette:['Dinette in coda','salotto trasformabile'],
   soffietto:['Letto nel tetto','minivan con tetto sollevabile'],
 };

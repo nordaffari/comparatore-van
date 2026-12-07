@@ -95,6 +95,18 @@ def letti(*testi):
     return None
 
 
+def tipo_castello(*testi):
+    """Divide i letti a castello nei quattro tipi chiesti da Andrea (7 dic 2026)."""
+    t = " ".join(x or "" for x in testi).lower()
+    if re.search(r"matrimoniale a castello|sovrappost|doppio letto trasversale|\\bks\\b", t):
+        return "castello_matr"
+    if "f&s" in t:
+        return "castello_fs"
+    if "longitudinal" in t:
+        return "castello_long"
+    return "castello_trasv"
+
+
 def chiave_lunghezza(marca, nome, lun):
     # "240 Graphite Edition Ford" -> "Challenger|240 Graphite Edition"
     for k in sorted((k for k in lun if k.startswith(marca + "|")), key=len, reverse=True):
@@ -179,8 +191,9 @@ def main():
     out, scartati = [], []
     for m in g["modelli"]:
         cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
+        lt = tipo_castello(m["nome"], m.get("serie"), m.get("descrizione")) if m["letti"] == "castello" else m["letti"]
         out.append({"marca": m["marca"], "nome": m["nome"], "serie": m.get("serie") or "", "tipo": tipo_van(m, cm),
-                    "lunghezza_cm": cm, "letti": m["letti"], "telaio": m["telaio"], "prezzo": m["prezzo"]})
+                    "lunghezza_cm": cm, "letti": lt, "telaio": m["telaio"], "prezzo": m["prezzo"]})
     for marca, f in FILE_ALTRI.items():
         p = CARTELLA / f
         if p.exists():
@@ -194,6 +207,8 @@ def main():
             continue
         visti.add(k)
         r.update(corr.get(f"{r.get('marca_configuratore', r['marca'])}|{r['nome']}", {}))
+        if r["letti"] == "castello":
+            r["letti"] = tipo_castello(r["nome"], r["serie"])
         r["meccanica"] = MECCANICA.get(r["telaio"], r["telaio"])
         if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
             scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")

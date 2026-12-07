@@ -43,7 +43,7 @@
   "letti": "trasversale"
  },
  "Sunlight|A 68 ROOT": {
-  "letti": "castello"
+  "letti": "castello_trasv"
  },
  "Sunlight|A 70 ROOT": {
   "letti": "trasversale"
@@ -58,5 +58,8 @@
   "prezzo": 97120,
   "lunghezza_cm": 740,
   "telaio": "Fiat"
+ },
+ "Challenger|C256 Break Citroen": {
+  "letti": "castello_long"
  }
 }
