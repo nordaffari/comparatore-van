@@ -49,6 +49,7 @@ const BAGNI={
 const EXTRA={
   tetto:['Con tetto sollevabile','di serie, o a richiesta col costo sommato al prezzo'],
   automatico:['Con cambio automatico','di serie, o a richiesta col costo sommato al prezzo'],
+  quattro:['Con trazione 4x4','di serie, o a richiesta col costo sommato al prezzo'],
 };
 const MECCANICA={
   Stellantis:['Stellantis','Fiat, Citroën, Peugeot'],
@@ -147,9 +148,11 @@ const prontiPoss=(m,c=S.conta)=>{const b=m.pronti,t=c.has('tetto')&&m.tetto_opz,
 const prontiDi=(m,c)=>Math.max(...prontiPoss(m,c));
 // 'Con tetto sollevabile': il tetto a richiesta vale solo se la casella del tetto e' spuntata
 // prezzo con le dotazioni scelte in "Dotazioni": cambio automatico e tetto a richiesta si sommano
-const extraDi=(m,tutti)=>[
-  ...((tutti||S.extra.has('automatico'))&&m.prezzo_auto?[['cambio automatico',m.prezzo_auto]]:[]),
-  ...((tutti||S.extra.has('tetto'))&&m.tetto_opz&&m.prezzo_tetto?[[m.tetto_aftermarket?'tetto aftermarket':'tetto',m.prezzo_tetto]]:[])];
+const extraDi=(m,tutti)=>{const q=(tutti||S.extra.has('quattro'))&&m.quattro&&m.prezzo_quattro;return [
+  // su Panama il 4x4 a richiesta comprende gia' il cambio automatico: non si somma due volte
+  ...(q?[[m.quattro_con_auto?'4x4 con cambio automatico':'trazione 4x4',m.prezzo_quattro]]:[]),
+  ...((tutti||S.extra.has('automatico'))&&m.prezzo_auto&&!(q&&m.quattro_con_auto)?[['cambio automatico',m.prezzo_auto]]:[]),
+  ...((tutti||S.extra.has('tetto'))&&m.tetto_opz&&m.prezzo_tetto?[[m.tetto_aftermarket?'tetto aftermarket':'tetto',m.prezzo_tetto]]:[])]};
 const prezzoDi=(m,tutti)=>m.prezzo+extraDi(m,tutti).reduce((t,[,v])=>t+v,0);
 const ha=(m,k)=>k==='tetto'?!!m.tetto&&(!m.tetto_opz||S.conta.has('tetto')):!!m[k];
 
@@ -244,7 +247,7 @@ function aggiorna(){
   $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
       <div class="prezzo"><small>da</small><b>${eur(prezzoDi(m))}</b>${extraDi(m).length?`<small class="incl">incl. ${extraDi(m).map(([n,v])=>`${n} ${eur(v)}`).join(' + ')}</small>`:''}</div>
-      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${prontiDi(m)>m.pronti?` (${prontiDi(m)} pronti con ${[S.conta.has('tetto')&&m.tetto_opz?(m.tetto_aftermarket?'tetto aftermarket':'tetto'):'',S.conta.has('bascul')&&m.bascul_opz?'basculante':''].filter(Boolean).join(' e ')} a richiesta)`:''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?`<span class="pill muted">Tetto sollevabile${m.tetto_aftermarket?` Sky Up aftermarket (${eur(m.tetto_aftermarket)}, montato dopo la consegna)`:m.tetto_opz?' a richiesta':''}</span>`:''}<span class="pill muted">${esc(m.telaio)}</span></div>
+      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${prontiDi(m)>m.pronti?` (${prontiDi(m)} pronti con ${[S.conta.has('tetto')&&m.tetto_opz?(m.tetto_aftermarket?'tetto aftermarket':'tetto'):'',S.conta.has('bascul')&&m.bascul_opz?'basculante':''].filter(Boolean).join(' e ')} a richiesta)`:''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?`<span class="pill muted">Tetto sollevabile${m.tetto_aftermarket?` Sky Up aftermarket (${eur(m.tetto_aftermarket)}, montato dopo la consegna)`:m.tetto_opz?' a richiesta':''}</span>`:''}${m.quattro?`<span class="pill muted">4x4${m.prezzo_quattro?' a richiesta':''}</span>`:''}<span class="pill muted">${esc(m.telaio)}</span></div>
       <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
     </article>`).join('')
     :'<p class="empty">Nessun camper con questi filtri. Allarga un intervallo o spunta qualche casella in più.</p>';

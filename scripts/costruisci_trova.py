@@ -38,6 +38,8 @@ MECCANICA = {"Fiat": "Stellantis", "Citroen": "Stellantis", "Peugeot": "Stellant
 ESCLUSI = {"Clever"}
 
 CAMBIO_AUTO = re.compile(r"cambio automatic|automatico a \d|\bE?AT8\b|9G-TRONIC", re.I)
+QUATTRO = re.compile(r"4x4|4matic|4motion|\bawd\b|trazione integrale", re.I)
+QUATTRO_ESCLUDI = re.compile(r"router|antenna|solo con", re.I)
 CAMBIO_ESCLUDI = re.compile(r"clima|commutaz|frenata|look|cerchi|infotainment|pacchett|safety|\bsat\b", re.I)
 BAGNO_VAN = {"separata": "centrale", "con bagno": "classico"}
 # misure dei van per telaio quando non ci sono dati del modello (stime)
@@ -139,6 +141,25 @@ POSTI_OPZ = [(re.compile(r"terza fila.*8 posti", re.I), 8), (re.compile(r"massim
              (re.compile(r"terzo posto a sedere nella cabina", re.I), 5)]
 
 
+def quattro_opzionali(cartella):
+    """{nome modello: (costo 4x4, comprende il cambio automatico)} da tutti i configuratori.
+    Riga senza "*" = versione 4x4 di serie (costo 0)."""
+    out = {}
+    for f in sorted(cartella.glob("*.xlsx")):
+        f2 = openpyxl.load_workbook(f, data_only=True).worksheets[1]
+        hdr = [str(c.value).strip() if c.value else "" for c in f2[1]]
+        for r in f2.iter_rows(min_row=2, values_only=True):
+            t = str(r[0] or "")
+            if not QUATTRO.search(t) or QUATTRO_ESCLUDI.search(t):
+                continue
+            for i, v in enumerate(r):
+                if i and i < len(hdr) and hdr[i] and isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0:
+                    v = v if t.startswith("*") else 0
+                    if hdr[i] not in out or v < out[hdr[i]][0]:
+                        out[hdr[i]] = (v, bool(v) and bool(CAMBIO_AUTO.search(t)))
+    return out
+
+
 def posti_opzionali(cartella):
     """{nome modello: posti viaggio massimi con le opzioni} da tutti i configuratori."""
     out = {}
@@ -191,7 +212,7 @@ def leggi_altri(marca, percorso, lun, listini, bagni):
     wb = openpyxl.load_workbook(percorso, data_only=True)
     f1, f2 = wb.worksheets[0], wb.worksheets[1]
     colonne = {str(v.value).strip(): i for i, v in enumerate(f2[1]) if i > 0 and v.value}
-    mecc, sez, auto, auto_comb = [], None, {}, {}
+    mecc, sez, auto, auto_comb, quattro = [], None, {}, {}, {}
     for r in f2.iter_rows(min_row=2, values_only=True):
         if r[0] and CAMBIO_AUTO.search(str(r[0])) and not CAMBIO_ESCLUDI.search(str(r[0])):
             # riga senza "*" = versione con cambio automatico di serie (costo 0); le righe combinate
@@ -202,6 +223,14 @@ def leggi_altri(marca, percorso, lun, listini, bagni):
                     v = v if str(r[0]).startswith("*") else 0
                     d = auto if semplice else auto_comb
                     d[i] = min(d.get(i, v), v)
+        # trazione 4x4: riga senza "*" = di serie (0), con "*" = a richiesta; se la riga comprende
+        # anche il cambio automatico lo si segna, cosi' i due costi non si sommano due volte
+        if r[0] and QUATTRO.search(str(r[0])) and not QUATTRO_ESCLUDI.search(str(r[0])):
+            for i, v in enumerate(r):
+                if i > 0 and isinstance(v, (int, float)) and v >= 0:
+                    v = v if str(r[0]).startswith("*") else 0
+                    if i not in quattro or v < quattro[i][0]:
+                        quattro[i] = (v, bool(v) and bool(CAMBIO_AUTO.search(str(r[0]))))
         if r[0] in ("MECCANICHE", "ACCESSORI"):
             sez = r[0]
             continue
@@ -251,6 +280,9 @@ def leggi_altri(marca, percorso, lun, listini, bagni):
             "automatico": bool(lst) or (c is not None and c in auto),
             # costo del cambio automatico: dalla riga di F2, altrimenti dai listini pubblici Dethleffs
             # (140 CV automatico 3525 euro su Fiat, VW Crafter automatico 4460 euro)
+            "quattro": c is not None and c in quattro,
+            "prezzo_quattro": quattro[c][0] if c is not None and c in quattro else None,
+            "quattro_con_auto": c is not None and c in quattro and quattro[c][1],
             "prezzo_auto": auto[c] if c is not None and c in auto else (4460 if "VW" in (lst["telaio"] or "") else 3525) if lst else None,
         }
         if stima:
@@ -291,6 +323,7 @@ def main():
     bagni = leggi("trova_bagni.json")
     pm = leggi("trova_posti_misure.json")
     opz = posti_opzionali(CARTELLA)
+    q4 = quattro_opzionali(CARTELLA)
     out, scartati = [], []
     for m in g["modelli"]:
         cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
@@ -321,6 +354,8 @@ def main():
         if r["telaio"] == "VW":  # VW Crafter: cambio automatico di serie (Andrea, 2026-12-07)
             r["automatico"], r["prezzo_auto"] = True, 0
         posti_e_misure(r, pm, opz)
+        q = q4.get(r["nome"]) or ((0, False) if QUATTRO.search(r["nome"]) else None)
+        r.update({"quattro": bool(q), "prezzo_quattro": q[0] if q else None, "quattro_con_auto": bool(q and q[1])})
         if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
             scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")
             continue
