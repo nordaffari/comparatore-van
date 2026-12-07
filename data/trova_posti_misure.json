@@ -1,75 +1,535 @@
 {
  "_nota": "Misure (larghezza, altezza in cm) e posti (viaggio = omologati, pronti = letti sempre pronti, trasf = letti da trasformare) per Trova il camper. Chiave 'Marca|inizio del nome'. Regole di Andrea (7 dic 2026): sempre pronti = letto fisso, tetto sollevabile, matrimoniali a castello, basculante; il +1 opzionale si conta sempre. Fonti: listini pubblici Dethleffs 2027, sunlight.de, challenger-camper.it, descrizioni dei configuratori. 'stima': misure o posti dedotti, da confermare. I van senza voce usano le regole dello script (205 x 265 cm su Fiat/Citroen/Peugeot, 4 posti viaggio, 2 pronti + 1 trasformabile).",
- "Sunlight|V60": {"larg": 214, "alt": 274, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Sunlight|V66": {"larg": 214, "alt": 274, "viaggio": 4, "pronti": 2, "trasf": 0},
- "Sunlight|V67s": {"larg": 214, "alt": 274, "viaggio": 4, "pronti": 2, "trasf": 2},
- "Sunlight|T 58": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|T 66 S": {"larg": 232, "alt": 293, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Sunlight|T 67": {"larg": 232, "alt": 293, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Sunlight|T 68": {"larg": 232, "alt": 293, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Sunlight|T7003S": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|T7033P": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|T7433S": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|T7433Q": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 1},
- "Sunlight|I 67 S": {"larg": 232, "alt": 293, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|I 68": {"larg": 232, "alt": 293, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Sunlight|A 60": {"larg": 232, "alt": 314, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Sunlight|A 68": {"larg": 232, "alt": 314, "viaggio": 6, "pronti": 4, "trasf": 2, "stima": true},
- "Sunlight|A 70": {"larg": 232, "alt": 314, "viaggio": 5, "pronti": 4, "trasf": 2},
- "Dethleffs|I1": {"larg": 220, "alt": 281, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I4": {"larg": 220, "alt": 281, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I6": {"larg": 220, "alt": 281, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I 6817": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I 6877": {"larg": 233, "alt": 300, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Dethleffs|I 7057 EB": {"larg": 233, "alt": 300, "viaggio": 5, "pronti": 4, "trasf": 1},
- "Dethleffs|I 7057 DBL": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I 7057 EBL": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 4, "trasf": 0},
- "Dethleffs|I 7027": {"larg": 233, "alt": 300, "viaggio": 3, "pronti": 2, "trasf": 2},
- "Dethleffs|T16": {"larg": 220, "alt": 288, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T46": {"larg": 220, "alt": 288, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T45": {"larg": 220, "alt": 288, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Dethleffs|T1": {"larg": 220, "alt": 273, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T4": {"larg": 220, "alt": 273, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T5": {"larg": 220, "alt": 273, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T 6817": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T 6877": {"larg": 233, "alt": 300, "viaggio": 5, "pronti": 2, "trasf": 1},
- "Dethleffs|T 7057 EB": {"larg": 233, "alt": 300, "viaggio": 5, "pronti": 2, "trasf": 1},
- "Dethleffs|T 7057 DBL": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T 7057 EBL": {"larg": 233, "alt": 300, "viaggio": 4, "pronti": 2, "trasf": 1},
- "Dethleffs|T 6752": {"larg": 233, "alt": 294, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Dethleffs|T 6762": {"larg": 233, "alt": 294, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Dethleffs|T 6812": {"larg": 233, "alt": 294, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Dethleffs|T 7052": {"larg": 233, "alt": 294, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Dethleffs|T 7055": {"larg": 233, "alt": 294, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Dethleffs|641 ES": {"viaggio": 2},
- "Challenger|S194": {"larg": 220, "alt": 285, "viaggio": 4, "pronti": 2, "trasf": 1, "stima": true},
- "Challenger|S217": {"larg": 220, "alt": 285, "viaggio": 4, "pronti": 4, "trasf": 0, "stima": true},
- "Challenger|S294": {"larg": 220, "alt": 285, "viaggio": 4, "pronti": 4, "trasf": 0, "stima": true},
- "Challenger|X150": {"larg": 220, "alt": 285, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|X260": {"larg": 220, "alt": 285, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|240": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|250": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|260": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|270": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|380": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|287": {"larg": 235, "alt": 290, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|337": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|318": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|328": {"larg": 235, "alt": 290, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|3048": {"larg": 235, "alt": 295, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|3057": {"larg": 235, "alt": 295, "viaggio": 4, "pronti": 2, "trasf": 2, "stima": true},
- "Challenger|C194": {"larg": 235, "alt": 315, "viaggio": 5, "pronti": 4, "trasf": 0, "stima": true},
- "Challenger|C256": {"larg": 235, "alt": 315, "viaggio": 7, "pronti": 4, "trasf": 3, "stima": true},
- "Challenger|C387": {"larg": 235, "alt": 315, "viaggio": 6, "pronti": 4, "trasf": 2, "stima": true},
- "Challenger|F&S": {"viaggio": 4, "pronti": 4, "trasf": 0, "stima": true},
- "Panama|Panama P9": {"larg": 199, "alt": 200, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true},
- "Panama|Panama P10": {"larg": 199, "alt": 200, "viaggio": 5, "pronti": 2, "trasf": 2},
- "Panama|Panama P12+": {"larg": 199, "alt": 200, "viaggio": 7, "pronti": 2, "trasf": 2},
- "Panama|Panama P50+": {"larg": 199, "alt": 200, "viaggio": 6, "pronti": 2, "trasf": 0, "stima": true},
- "Panama|Panama P59+": {"larg": 199, "alt": 200, "viaggio": 5, "pronti": 2, "trasf": 1},
- "Panama|Panama R10": {"larg": 196, "alt": 205, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true},
- "VanLine|VANSTER": {"larg": 192, "alt": 199, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true},
- "VanLine|CAMPSTER": {"larg": 192, "alt": 199, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true},
- "VanLine|VANSTAR": {"larg": 193, "alt": 198, "viaggio": 8, "pronti": 2, "trasf": 2, "stima": true},
- "VanLine|CAMPSTAR": {"larg": 193, "alt": 198, "viaggio": 5, "pronti": 2, "trasf": 2, "stima": true}
+ "Sunlight|V60": {
+  "larg": 214,
+  "alt": 274,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Sunlight|V66": {
+  "larg": 214,
+  "alt": 274,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 0
+ },
+ "Sunlight|V67s": {
+  "larg": 214,
+  "alt": 274,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2
+ },
+ "Sunlight|T 58": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|T 66 S": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Sunlight|T 67": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Sunlight|T 68": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Sunlight|T7003S": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|T7033P": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|T7433S": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|T7433Q": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Sunlight|I 67 S": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|I 68": {
+  "larg": 232,
+  "alt": 293,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Sunlight|A 60": {
+  "larg": 232,
+  "alt": 314,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Sunlight|A 68": {
+  "larg": 232,
+  "alt": 314,
+  "viaggio": 6,
+  "pronti": 4,
+  "trasf": 2,
+  "stima": true
+ },
+ "Sunlight|A 70": {
+  "larg": 232,
+  "alt": 314,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 2
+ },
+ "Dethleffs|I1": {
+  "larg": 220,
+  "alt": 281,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I4": {
+  "larg": 220,
+  "alt": 281,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I6": {
+  "larg": 220,
+  "alt": 281,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I 6817": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I 6877": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Dethleffs|I 7057 EB": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 1
+ },
+ "Dethleffs|I 7057 DBL": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I 7057 EBL": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0
+ },
+ "Dethleffs|I 7027": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 3,
+  "pronti": 2,
+  "trasf": 2
+ },
+ "Dethleffs|T16": {
+  "larg": 220,
+  "alt": 288,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T46": {
+  "larg": 220,
+  "alt": 288,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T45": {
+  "larg": 220,
+  "alt": 288,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Dethleffs|T1": {
+  "larg": 220,
+  "alt": 273,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T4": {
+  "larg": 220,
+  "alt": 273,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T5": {
+  "larg": 220,
+  "alt": 273,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 6817": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 6877": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 7057 EB": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 7057 DBL": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 7057 EBL": {
+  "larg": 233,
+  "alt": 300,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Dethleffs|T 6752": {
+  "larg": 233,
+  "alt": 294,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Dethleffs|T 6762": {
+  "larg": 233,
+  "alt": 294,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Dethleffs|T 6812": {
+  "larg": 233,
+  "alt": 294,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Dethleffs|T 7052": {
+  "larg": 233,
+  "alt": 294,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Dethleffs|T 7055": {
+  "larg": 233,
+  "alt": 294,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Dethleffs|641 ES": {
+  "viaggio": 2
+ },
+ "Challenger|S194": {
+  "larg": 220,
+  "alt": 285,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 1,
+  "stima": true
+ },
+ "Challenger|S217": {
+  "larg": 220,
+  "alt": 285,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0,
+  "stima": true
+ },
+ "Challenger|S294": {
+  "larg": 220,
+  "alt": 285,
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0,
+  "stima": true
+ },
+ "Challenger|X150": {
+  "larg": 220,
+  "alt": 285,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|X260": {
+  "larg": 220,
+  "alt": 285,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|240": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|250": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|260": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|270": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|380": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|287": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|337": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|318": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|328": {
+  "larg": 235,
+  "alt": 290,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|3048": {
+  "larg": 235,
+  "alt": 295,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|3057": {
+  "larg": 235,
+  "alt": 295,
+  "viaggio": 4,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|C194": {
+  "larg": 235,
+  "alt": 315,
+  "viaggio": 5,
+  "pronti": 4,
+  "trasf": 0,
+  "stima": true
+ },
+ "Challenger|C256": {
+  "larg": 235,
+  "alt": 315,
+  "viaggio": 7,
+  "pronti": 4,
+  "trasf": 3,
+  "stima": true
+ },
+ "Challenger|C387": {
+  "larg": 235,
+  "alt": 315,
+  "viaggio": 6,
+  "pronti": 4,
+  "trasf": 2,
+  "stima": true
+ },
+ "Challenger|F&S": {
+  "viaggio": 4,
+  "pronti": 4,
+  "trasf": 0,
+  "stima": true
+ },
+ "Panama|Panama P9": {
+  "larg": 199,
+  "alt": 200,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "Panama|Panama P10": {
+  "larg": 199,
+  "alt": 200,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2
+ },
+ "Panama|Panama P12+": {
+  "larg": 199,
+  "alt": 200,
+  "viaggio": 7,
+  "pronti": 2,
+  "trasf": 2
+ },
+ "Panama|Panama P50+": {
+  "larg": 199,
+  "alt": 200,
+  "viaggio": 6,
+  "pronti": 2,
+  "trasf": 0,
+  "stima": true
+ },
+ "Panama|Panama P59+": {
+  "larg": 199,
+  "alt": 200,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 1
+ },
+ "Panama|Panama R10": {
+  "larg": 196,
+  "alt": 205,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "VanLine|VANSTER": {
+  "larg": 192,
+  "alt": 199,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "VanLine|CAMPSTER": {
+  "larg": 192,
+  "alt": 199,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "VanLine|VANSTAR": {
+  "larg": 193,
+  "alt": 198,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ },
+ "VanLine|CAMPSTAR": {
+  "larg": 193,
+  "alt": 198,
+  "viaggio": 5,
+  "pronti": 2,
+  "trasf": 2,
+  "stima": true
+ }
 }

@@ -133,7 +133,29 @@ def da_prefisso(marca, nome, diz):
     return {}
 
 
-def posti_e_misure(r, pm):
+# righe opzionali di F2 che aggiungono posti viaggio: il "+1" si conta sempre (Andrea)
+POSTI_OPZ = [(re.compile(r"terza fila.*8 posti", re.I), 8), (re.compile(r"massimo 7 posti", re.I), 7),
+             (re.compile(r"quinto e sesto posto", re.I), 6), (re.compile(r"quinto posto|5 posti da sedere", re.I), 5),
+             (re.compile(r"terzo posto a sedere nella cabina", re.I), 5)]
+
+
+def posti_opzionali(cartella):
+    """{nome modello: posti viaggio massimi con le opzioni} da tutti i configuratori."""
+    out = {}
+    for f in sorted(cartella.glob("*.xlsx")):
+        f2 = openpyxl.load_workbook(f, data_only=True).worksheets[1]
+        hdr = [str(c.value).strip() if c.value else "" for c in f2[1]]
+        for r in f2.iter_rows(min_row=2, values_only=True):
+            t = str(r[0] or "")
+            n = next((n for rx, n in POSTI_OPZ if rx.search(t)), None)
+            if n:
+                for i, v in enumerate(r):
+                    if i and i < len(hdr) and hdr[i] and isinstance(v, (int, float)) and not isinstance(v, bool):
+                        out[hdr[i]] = max(out.get(hdr[i], 0), n)
+    return out
+
+
+def posti_e_misure(r, pm, opz):
     """Larghezza, altezza, posti viaggio, letti sempre pronti e trasformabili."""
     v = da_prefisso(r.get("marca_configuratore", r["marca"]), r["nome"], pm)
     larg, alt = MISURE_TELAIO.get(r["telaio"], (205, 265))
@@ -147,7 +169,8 @@ def posti_e_misure(r, pm):
         pronti, trasf = 2, 2
     else:
         pronti, trasf = 2, 1  # letto in coda + dinette (il +1 si conta sempre)
-    r.update({"larghezza_cm": v.get("larg", larg), "altezza_cm": v.get("alt", alt), "viaggio": v.get("viaggio", 4),
+    r.update({"larghezza_cm": v.get("larg", larg), "altezza_cm": v.get("alt", alt),
+              "viaggio": max(v.get("viaggio", 4), opz.get(r["nome"], 0)),
               "pronti": v.get("pronti", pronti), "trasf": v.get("trasf", trasf)})
     if v.get("stima") or "larg" not in v:
         r["misure_stimate"] = True
@@ -242,6 +265,7 @@ def main():
     corr, lun, listini = leggi("trova_correzioni.json"), leggi("trova_lunghezze.json"), leggi("trova_dethleffs_listini.json")
     bagni = leggi("trova_bagni.json")
     pm = leggi("trova_posti_misure.json")
+    opz = posti_opzionali(CARTELLA)
     out, scartati = [], []
     for m in g["modelli"]:
         cm = m["lunghezza_cm"] or (cm_da_testo(m.get("serie"), m.get("descrizione")) if m["lunghezza"] == "minivan" else None)
@@ -269,7 +293,7 @@ def main():
         if r["letti"] == "castello":
             r["letti"] = tipo_castello(r["nome"], r["serie"])
         r["meccanica"] = MECCANICA.get(r["telaio"], r["telaio"])
-        posti_e_misure(r, pm)
+        posti_e_misure(r, pm, opz)
         if r["tipo"] not in TIPI or not r["lunghezza_cm"] or not r["prezzo"] or not r["letti"]:
             scartati.append(f"{r['marca']} {r['nome']} (tipo {r['tipo']}, {r['lunghezza_cm']} cm, prezzo {r['prezzo']}, letti {r['letti']})")
             continue
