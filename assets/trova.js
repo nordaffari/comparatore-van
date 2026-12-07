@@ -43,6 +43,7 @@ const BAGNI={
   centrale:['Centrale tipo "R"','porte girevoli e maxi doccia sul corridoio'],
   contrapposti:['Bagno e doccia contrapposti','tipo Challenger 337'],
   doccia_separata:['Con doccia separata','tipo Challenger C256'],
+  coda:['Bagno in coda con doccia separata','tipo Challenger 250, X150'],
 };
 // dotazioni: caselle spente di partenza, se spuntate restano solo i modelli che le hanno
 const EXTRA={
