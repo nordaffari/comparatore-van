@@ -139,7 +139,12 @@ function doppioRange(el,min,max,step,label,onInput){
 }
 
 let MOD=[], S, R={};
-const prontiDi=(m,tutti)=>m.pronti+((tutti||S.conta.has('tetto'))&&m.tetto_opz?2:0)+((tutti||S.conta.has('bascul'))&&m.bascul_opz?2:0);
+// letti sempre pronti possibili: quelli di serie, piu' 2 per tetto e/o basculante a richiesta se le caselle li contano
+const prontiPoss=(m,c=S.conta)=>{const b=m.pronti,t=c.has('tetto')&&m.tetto_opz,k=c.has('bascul')&&m.bascul_opz;
+  return [b,...(t||k?[b+2]:[]),...(t&&k?[b+4]:[])]};
+const prontiDi=(m,c)=>Math.max(...prontiPoss(m,c));
+// 'Con tetto sollevabile': il tetto a richiesta vale solo se la casella del tetto e' spuntata
+const ha=(m,k)=>k==='tetto'?!!m.tetto&&(!m.tetto_opz||S.conta.has('tetto')):!!m[k];
 
 // Slider numerici: chiave, campo (o funzione), passo, arrotondamento dei limiti, formato
 const metriCm=cm=>(cm/100).toFixed(2).replace('.',',')+' m';
@@ -150,18 +155,18 @@ const RANGES=[
   {k:'viaggio',nome:'Posti viaggio',v:m=>m.viaggio,step:1,arr:1,fmt:n=>n+(n===1?' posto':' posti')},
   // di partenza contano anche tetto sollevabile e basculante a richiesta (posti letto massimi);
   // togliendo le due caselle quei modelli perdono 2 letti pronti ciascuna
-  {k:'pronti',nome:'Letti sempre pronti',v:m=>prontiDi(m),step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
+  {k:'pronti',nome:'Letti sempre pronti',v:m=>prontiDi(m),ok:(m,a,b)=>prontiPoss(m).some(x=>x>=a&&x<=b),step:1,arr:1,fmt:n=>n+(n===1?' letto':' letti')},
   {k:'prezzo',nome:'Prezzo',v:m=>m.prezzo,step:500,arr:1000,fmt:v=>eur(v)},
 ];
 
 function filtra(salta){
   const lim=RANGES.map(r=>[r,R[r.k].get()]);
   return MOD.filter(m=>{
-    for(const [r,[a,b]] of lim)if(salta!==r.k){const x=r.v(m);if(x<a||x>b)return false}
+    for(const [r,[a,b]] of lim)if(salta!==r.k&&!(r.ok?r.ok(m,a,b):(x=>x>=a&&x<=b)(r.v(m))))return false
     if(salta!=='letti'&&!S.letti.has(m.letti))return false;
     if(salta!=='mecc'&&!S.mecc.has(m.meccanica))return false;
     if(salta!=='bagno'&&!S.bagno.has(m.bagno))return false;
-    for(const k of S.extra)if(salta!==k&&!m[k])return false;
+    for(const k of S.extra)if(salta!==k&&!ha(m,k))return false;
     return true;
   });
 }
@@ -203,8 +208,18 @@ function aggiorna(){
     });
   }
   $('f-extra').querySelectorAll('label').forEach(l=>{
-    const k=l.dataset.k, n=filtra(k).filter(m=>m[k]).length;
+    const k=l.dataset.k, n=filtra(k).filter(m=>ha(m,k)).length;
     l.querySelector('em').textContent=n;
+    l.classList.toggle('zero',n===0);
+  });
+  // caselle tetto/basculante: quanti modelli entrano (se spuntata) o escono (se tolta) con gli altri filtri attuali
+  const ids=new Set(ris);
+  $('f-conta').querySelectorAll('label').forEach(l=>{
+    const v=l.querySelector('input').value, prima=S.conta;
+    S.conta=new Set(prima); prima.has(v)?S.conta.delete(v):S.conta.add(v);
+    const altro=filtra(); S.conta=prima;
+    const n=prima.has(v)?ris.filter(m=>!altro.includes(m)).length:altro.filter(m=>!ids.has(m)).length;
+    l.querySelector('em').textContent=prima.has(v)?(n?`${n} grazie a questo`:'0'):(n?`+${n} se lo spunti`:'0');
     l.classList.toggle('zero',n===0);
   });
   $('v-letti').textContent=`${S.letti.size} di ${S.tuttiLetti.length}`;
@@ -220,7 +235,7 @@ function aggiorna(){
   $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
       <div class="prezzo"><small>da</small><b>${eur(m.prezzo)}</b></div>
-      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${prontiDi(m)} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${S.conta.has('tetto')&&m.tetto_opz?' (2 con tetto a richiesta)':''}${S.conta.has('bascul')&&m.bascul_opz?' (2 con basculante a richiesta)':''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?'<span class="pill muted">Tetto sollevabile</span>':''}<span class="pill muted">${esc(m.telaio)}</span></div>
+      <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${prontiDi(m)>m.pronti?` (${prontiDi(m)} pronti con ${[S.conta.has('tetto')&&m.tetto_opz?'tetto':'',S.conta.has('bascul')&&m.bascul_opz?'basculante':''].filter(Boolean).join(' e ')} a richiesta)`:''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?`<span class="pill muted">Tetto sollevabile${m.tetto_opz?' a richiesta':''}</span>`:''}<span class="pill muted">${esc(m.telaio)}</span></div>
       <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
     </article>`).join('')
     :'<p class="empty">Nessun camper con questi filtri. Allarga un intervallo o spunta qualche casella in più.</p>';
@@ -260,7 +275,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   $('f-conta').addEventListener('change',e=>{e.target.checked?S.conta.add(e.target.value):S.conta.delete(e.target.value);aggiorna()});
   for(const r of RANGES){
     // per i letti pronti il massimo tiene conto del tetto sollevabile a richiesta
-    const val=MOD.map(m=>r.k==='pronti'?prontiDi(m,true):r.v(m));
+    const val=r.k==='pronti'?MOD.flatMap(m=>prontiPoss(m,new Set(['tetto','bascul']))):MOD.map(r.v);
     const d=S.dom[r.k]=[Math.floor(Math.min(...val)/r.arr)*r.arr,Math.ceil(Math.max(...val)/r.arr)*r.arr];
     R[r.k]=doppioRange($('r-'+r.k),d[0],d[1],r.step,r.nome,aggiorna);
     $('s-'+r.k).innerHTML=`<span>${r.fmt(d[0])}</span><span>${r.fmt(d[1])}</span>`;
