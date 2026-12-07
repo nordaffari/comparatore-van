@@ -135,20 +135,21 @@ function filtra(salta){
 
 // Tipologia e lunghezza si tengono per mano: chi si muove trascina l'altro.
 // Scelte le tipologie, la lunghezza si stringe a quella dei loro modelli;
-// scelta la lunghezza, le maniglie della tipologia si stringono sulla prima e
-// sull'ultima tipologia che ha modelli in quell'intervallo (mai si allargano).
+// scelta la lunghezza, le maniglie della tipologia vanno sulla prima e
+// sull'ultima tipologia che ha modelli in quell'intervallo, ma senza uscire
+// dalla scelta fatta a mano (S.sceltaTipo): riallargando la lunghezza le
+// tipologie tolte dalla lunghezza tornano.
 function segueLunghezza(){
-  const [t0,t1]=R.tipo.get();
+  const [t0,t1]=S.sceltaTipo=R.tipo.get();
   const cm=MOD.filter(m=>{const i=TIPI.findIndex(t=>t.id===m.tipo);return i>=t0&&i<=t1}).map(m=>m.lunghezza_cm);
   if(t0===0&&t1===TIPI.length-1)R.len.set(...S.dLen);
-  else if(cm.length)R.len.set(Math.floor(Math.min(...cm)/5)*5,Math.ceil(Math.max(...cm)/5)*5);
+  else if(cm.length)R.len.set(Math.min(...cm),Math.max(...cm));
 }
 function segueTipo(){
   const [l0,l1]=R.len.get();
   const idx=MOD.filter(m=>m.lunghezza_cm>=l0&&m.lunghezza_cm<=l1).map(m=>TIPI.findIndex(t=>t.id===m.tipo));
   if(!idx.length)return;
-  // la scelta gia' fatta sulla tipologia resta: la lunghezza puo' solo stringerla
-  const [t0,t1]=R.tipo.get(), dentro=idx.filter(i=>i>=t0&&i<=t1), usa=dentro.length?dentro:idx;
+  const [t0,t1]=S.sceltaTipo, dentro=idx.filter(i=>i>=t0&&i<=t1), usa=dentro.length?dentro:idx;
   R.tipo.set(Math.min(...usa),Math.max(...usa));
 }
 
@@ -227,6 +228,7 @@ function carica(){
   const p=new URLSearchParams(location.hash.slice(1));
   const r=(k,api)=>{const v=(p.get(k)||'').split('-').map(Number);if(v.length===2&&v.every(Number.isFinite))api.set(v[0],v[1])};
   r('tipo',R.tipo); r('len',R.len); r('prezzo',R.prezzo);
+  S.sceltaTipo=R.tipo.get();
   for(const [k,set,id] of [['letti',S.letti,'f-letti'],['bagno',S.bagno,'f-bagno'],['mecc',S.mecc,'f-mecc'],['con',S.extra,'f-extra']]){
     if(!p.has(k))continue;
     const v=new Set(p.get(k).split(','));
@@ -244,7 +246,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   const dPrezzo=[Math.floor(Math.min(...prezzi)/1000)*1000,Math.ceil(Math.max(...prezzi)/1000)*1000];
   S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),dLen,dPrezzo};
   R.tipo=doppioRange($('r-tipo'),0,TIPI.length-1,1,'Tipologia',()=>{segueLunghezza();aggiorna()});
-  R.len=doppioRange($('r-len'),dLen[0],dLen[1],5,'Lunghezza',()=>{segueTipo();aggiorna()});
+  R.len=doppioRange($('r-len'),dLen[0],dLen[1],1,'Lunghezza',()=>{segueTipo();aggiorna()});
   R.prezzo=doppioRange($('r-prezzo'),dPrezzo[0],dPrezzo[1],500,'Prezzo',aggiorna);
   $('s-len').innerHTML=`<span>${metri(dLen[0])}</span><span>${metri(dLen[1])}</span>`;
   $('s-prezzo').innerHTML=`<span>${eur(dPrezzo[0])}</span><span>${eur(dPrezzo[1])}</span>`;
@@ -256,7 +258,7 @@ fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   carica();
   $('o-sort').addEventListener('change',aggiorna);
   $('reset').addEventListener('click',()=>{
-    R.tipo.set(0,TIPI.length-1); R.len.set(...dLen); R.prezzo.set(...dPrezzo);
+    R.tipo.set(0,TIPI.length-1); R.len.set(...dLen); R.prezzo.set(...dPrezzo); S.sceltaTipo=R.tipo.get();
     for(const [set,all,id] of [[S.letti,S.tuttiLetti,'f-letti'],[S.bagno,S.tuttiBagni,'f-bagno'],[S.mecc,S.tutteMecc,'f-mecc']]){
       all.forEach(k=>set.add(k)); $(id).querySelectorAll('input').forEach(i=>i.checked=true);
     }
