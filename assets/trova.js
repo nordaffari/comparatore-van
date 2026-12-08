@@ -104,7 +104,7 @@ function doppioRange(el,min,max,step,label,onInput,singolo){
   if(singolo){b.style.display='none';b.tabIndex=-1;a.setAttribute('aria-label',label+': almeno')}
   const api={
     get:()=>[+a.value,+b.value],
-    set(lo,hi){a.value=Math.max(min,Math.min(lo,max));b.value=Math.min(max,Math.max(hi,min));disegna()},
+    set(lo,hi){if(lo>hi)[lo,hi]=[hi,lo];a.value=Math.max(min,Math.min(lo,max));b.value=singolo?max:Math.min(max,Math.max(hi,min));disegna()},
   };
   function disegna(){
     const lo=+a.value, hi=+b.value, span=max-min||1;
@@ -146,7 +146,6 @@ let MOD=[], S, R={};
 const prontiPoss=(m,c=S.conta)=>{const b=m.pronti,t=c.has('tetto')&&m.tetto_opz,k=c.has('bascul')&&m.bascul_opz;
   return [b,...(t||k?[b+2]:[]),...(t&&k?[b+4]:[])]};
 const prontiDi=(m,c)=>Math.max(...prontiPoss(m,c));
-// 'Con tetto sollevabile': il tetto a richiesta vale solo se la casella del tetto e' spuntata
 // prezzo con le dotazioni scelte in "Dotazioni": cambio automatico e tetto a richiesta si sommano
 const extraDi=(m,tutti)=>{const q=(tutti||S.extra.has('quattro'))&&m.quattro&&m.prezzo_quattro;return [
   // su Panama il 4x4 a richiesta comprende gia' il cambio automatico: non si somma due volte
@@ -220,7 +219,9 @@ function aggiorna(){
     });
   }
   $('f-extra').querySelectorAll('label').forEach(l=>{
-    const k=l.dataset.k, n=filtra(k).filter(m=>ha(m,k)).length;
+    // quanti restano (o resterebbero) con la casella spuntata: conta anche il costo sommato al prezzo
+    const k=l.dataset.k, c=S.extra.has(k); S.extra.add(k);
+    const n=filtra().length; if(!c)S.extra.delete(k);
     l.querySelector('em').textContent=n;
     l.classList.toggle('zero',n===0);
   });
@@ -231,13 +232,13 @@ function aggiorna(){
     S.conta=new Set(prima); prima.has(v)?S.conta.delete(v):S.conta.add(v);
     const altro=filtra(); S.conta=prima;
     const n=prima.has(v)?ris.filter(m=>!altro.includes(m)).length:altro.filter(m=>!ids.has(m)).length;
-    l.querySelector('em').textContent=prima.has(v)?(n?`${n} grazie a questo`:'0'):(n?`+${n} se lo spunti`:'0');
+    l.querySelector('em').textContent=prima.has(v)?n:(n?'+'+n:'0');
     l.classList.toggle('zero',n===0);
   });
   $('v-letti').textContent=`${S.letti.size} di ${S.tuttiLetti.length}`;
   $('v-mecc').textContent=`${S.mecc.size} di ${S.tutteMecc.length}`;
   $('v-bagno').textContent=`${S.bagno.size} di ${S.tuttiBagni.length}`;
-  $('v-extra').textContent=S.extra.size?[...S.extra].map(k=>EXTRA[k][0].replace('Con ','')).join(', '):'nessuna richiesta';
+  $('v-extra').textContent=S.extra.size?[...S.extra].map(k=>({tetto:'tetto',automatico:'automatico',quattro:'4x4'}[k])).join(', '):'nessuna richiesta';
   // risultati
   $('n-res').textContent=ris.length;
   const ord=$('o-sort').value;
