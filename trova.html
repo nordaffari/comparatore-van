@@ -120,8 +120,33 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
 .mod .prezzo small{display:block;font-size:11px;color:var(--soft)}
 .mod .prezzo b{font-weight:900;font-size:18px;color:var(--blu)}
 .mod .prezzo small.incl{white-space:normal;max-width:170px;margin-left:auto}
-.mod a.vai{grid-column:1/3;justify-self:start;font-weight:900;font-size:13px;text-decoration:none;background:var(--blu);color:#fff;border-radius:12px;padding:8px 16px;margin-top:6px}
-.mod a.vai:hover{background:var(--blu-scuro)}
+.mod .prezzo small.contetto{color:var(--blu);font-weight:700}
+.mod .scegli{grid-column:1/3;justify-self:start;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--blu);border:2px solid var(--blu);border-radius:12px;padding:6px 14px;margin-top:6px;cursor:pointer;user-select:none}
+.mod .scegli input{width:18px;height:18px;margin:0;accent-color:var(--blu)}
+.mod .scegli:has(input:checked){background:var(--blu);color:#fff}
+.mod .scegli:has(input:checked) input{accent-color:var(--giallo)}
+.mod.scelto{border-color:var(--blu);box-shadow:0 0 0 1px var(--blu)}
+.richiesta-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 20px;background:var(--giallo-soft);border-top:1px solid #FDE68A;font-size:13px;color:var(--ink)}
+.richiesta-bar b{color:var(--blu)}
+.btn{font:inherit;font-weight:900;font-size:14px;background:var(--blu);color:#fff;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--blu-scuro)}
+.btn.chiaro{background:#fff;color:var(--blu);border:2px solid var(--blu);padding:8px 16px}
+.btn.chiaro:hover{background:var(--blu-soft)}
+dialog.richiesta{border:0;border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 50px rgba(16,24,40,.35)}
+dialog.richiesta::backdrop{background:rgba(3,7,18,.55)}
+.richiesta form{display:grid;gap:12px;padding:20px}
+.richiesta h2{margin:0;font-size:20px;font-weight:900;color:var(--blu)}
+.richiesta p{margin:0;font-size:13px;color:var(--muted)}
+.richiesta ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:200px;overflow:auto}
+.richiesta li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.richiesta li button{font:inherit;font-size:12px;background:none;border:0;color:var(--blu);text-decoration:underline;cursor:pointer;white-space:nowrap}
+.richiesta label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.richiesta input[type=email],.richiesta input[type=text],.richiesta input[type=tel],.richiesta textarea{font:inherit;font-weight:400;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+.richiesta textarea{min-height:64px;resize:vertical}
+.richiesta .due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.richiesta .azioni{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.richiesta .errore{color:#B42318;font-weight:700}
+.richiesta .fatto{color:#067647;font-weight:700}
 .empty{color:var(--soft);font-size:14px;margin:0}
 .nota{font-size:12px;color:var(--soft);margin:16px 0 0}
 
@@ -154,7 +179,7 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
   <div class="wrap">
     <p class="briciole"><a href="https://nordaffari.com/">Home</a> › <a href="https://nordaffari.com/configuratore">Configuratore</a> › <b>Trova il tuo camper</b></p>
     <h1>Trova il tuo camper, <span>senza partire dal modello</span></h1>
-    <p>All'inizio tutti i nostri camper sono possibili. Stringi misure, posti, letti, bagno, meccanica, dotazioni e prezzo: restano solo quelli che fanno per te, e da lì passi al configuratore per il prezzo completo.</p>
+    <p>All'inizio tutti i nostri camper sono possibili. Stringi misure, posti, letti, bagno, meccanica, dotazioni e prezzo: restano solo quelli che fanno per te. Spunta quelli che ti interessano e chiedici l'offerta.</p>
   </div>
 </section>
 
@@ -234,9 +259,31 @@ h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;b
       <button type="button" id="reset">Ricomincia da tutti</button>
     </div>
     <div class="lista" id="lista"></div>
+    <div class="richiesta-bar"><span id="n-scelti">Spunta <b>Mi interessa</b> sui camper da approfondire</span><button type="button" class="btn" id="apri-richiesta">Richiedi l'offerta</button></div>
   </section>
 </div>
-<p class="nota">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Se in Dotazioni chiedi cambio automatico, tetto sollevabile o 4x4 a richiesta, il loro costo viene sommato e indicato sotto il prezzo. Il prezzo completo si calcola nel configuratore del modello.</p>
+<p class="nota">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Se in Dotazioni chiedi cambio automatico, tetto sollevabile o 4x4 a richiesta, il loro costo viene sommato e indicato sotto il prezzo. L'offerta completa te la prepariamo noi.</p>
+<dialog class="richiesta" id="richiesta" aria-labelledby="h-richiesta">
+  <form method="dialog" id="f-richiesta" novalidate>
+    <h2 id="h-richiesta">Richiedi l'offerta</h2>
+    <p>Mandiamo a Nordaffari i camper che ti interessano e i filtri che hai scelto. Ti ricontattiamo noi per approfondire.</p>
+    <ul id="r-scelti"></ul>
+    <p id="r-altri"></p>
+    <label>La tua email *<input type="email" id="r-email" autocomplete="email" required></label>
+    <div class="due">
+      <label>Nome<input type="text" id="r-nome" autocomplete="name"></label>
+      <label>Telefono<input type="tel" id="r-tel" autocomplete="tel"></label>
+    </div>
+    <label>Note<textarea id="r-note" placeholder="Per esempio: quando vorresti il camper, permuta, domande"></textarea></label>
+    <p id="r-esito" aria-live="polite"></p>
+    <div class="azioni">
+      <button type="button" class="btn chiaro" id="r-chiudi">Chiudi</button>
+      <button type="button" class="btn chiaro" id="r-copia">Copia il testo</button>
+      <button type="submit" class="btn" id="r-invia">Prepara l'email</button>
+    </div>
+    <p>Si apre il tuo programma di posta con il messaggio già scritto per vendite@nordaffari.com: controllalo e premi Invia. Se non si apre, usa «Copia il testo» e incollalo in una email.</p>
+  </form>
+</dialog>
 </main>
 
 <footer class="site-foot">

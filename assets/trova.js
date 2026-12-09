@@ -6,10 +6,9 @@ const eur=v=>'€ '+String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const metri=cm=>(cm/100).toFixed(2).replace('.',',')+' m';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// Link al configuratore originale. Se il configuratore impara a leggere marca e
-// modello dall'indirizzo, il cliente arriva direttamente sul modello.
-const CONFIGURATORE='https://nordaffari.com/configuratore';
-const linkConfiguratore=m=>CONFIGURATORE+'?'+new URLSearchParams({marca:m.marca_configuratore||m.marca,modello:m.nome}).toString();
+// Richiesta d'offerta: per ora al posto del link al configuratore (che non apre il modello)
+// si prepara un'email a vendite@nordaffari.com con i camper scelti e i filtri.
+const EMAIL_RICHIESTE='vendite@nordaffari.com';
 
 // Tipologie in ordine di grandezza. lung = lunghezza del disegno, forma = sagoma.
 const TIPI=[
@@ -153,6 +152,8 @@ const extraDi=(m,tutti)=>{const q=(tutti||S.extra.has('quattro'))&&m.quattro&&m.
   ...((tutti||S.extra.has('automatico'))&&m.prezzo_auto&&!(q&&m.quattro_con_auto)?[['cambio automatico',m.prezzo_auto]]:[]),
   ...((tutti||S.extra.has('tetto'))&&m.tetto_opz&&m.prezzo_tetto?[[m.tetto_aftermarket?'tetto aftermarket':'tetto',m.prezzo_tetto]]:[])]};
 const prezzoDi=(m,tutti)=>m.prezzo+extraDi(m,tutti).reduce((t,[,v])=>t+v,0);
+// prezzo col tetto a richiesta, mostrato tra parentesi quando il tetto non e' gia' sommato
+const conTetto=m=>m.tetto_opz&&m.prezzo_tetto&&!S.extra.has('tetto')&&S.conta.has('tetto')?prezzoDi(m)+m.prezzo_tetto:0;
 const ha=(m,k)=>k==='tetto'?!!m.tetto&&(!m.tetto_opz||S.conta.has('tetto')):!!m[k];
 
 // Slider numerici: chiave, campo (o funzione), passo, arrotondamento dei limiti, formato
@@ -245,13 +246,14 @@ function aggiorna(){
   ris.sort(ord==='marca'?(a,b)=>a.marca.localeCompare(b.marca)||prezzoDi(a)-prezzoDi(b)
     :ord==='lunghezza'?(a,b)=>a.lunghezza_cm-b.lunghezza_cm||prezzoDi(a)-prezzoDi(b)
     :(a,b)=>prezzoDi(a)-prezzoDi(b));
-  $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod">
+  $('lista').innerHTML=ris.length?ris.map(m=>`<article class="mod${S.scelti.has(m.id)?' scelto':''}">
       <h3>${esc(m.marca)} ${esc(m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome)}${m.serie?`<small>${esc(m.serie)}</small>`:''}</h3>
-      <div class="prezzo"><small>da</small><b>${eur(prezzoDi(m))}</b>${extraDi(m).length?`<small class="incl">incl. ${extraDi(m).map(([n,v])=>`${n} ${eur(v)}`).join(' + ')}</small>`:''}</div>
+      <div class="prezzo"><small>da</small><b>${eur(prezzoDi(m))}</b>${extraDi(m).length?`<small class="incl">incl. ${extraDi(m).map(([n,v])=>`${n} ${eur(v)}`).join(' + ')}</small>`:''}${conTetto(m)?`<small class="incl contetto">(${eur(conTetto(m))} con ${m.tetto_aftermarket?'tetto aftermarket':'tetto'})</small>`:''}</div>
       <div class="meta"><span class="pill">${esc(NOME_TIPO[m.tipo])}</span><span class="pill muted">${metri(m.lunghezza_cm)} × ${metri(m.larghezza_cm)} × h ${metri(m.altezza_cm)}</span><span class="pill muted">${m.viaggio} posti viaggio</span><span class="pill muted">${m.pronti} letti pronti${m.trasf?` + ${m.trasf} da trasformare`:''}${prontiDi(m)>m.pronti?` (${prontiDi(m)} pronti con ${[S.conta.has('tetto')&&m.tetto_opz?(m.tetto_aftermarket?'tetto aftermarket':'tetto'):'',S.conta.has('bascul')&&m.bascul_opz?'basculante':''].filter(Boolean).join(' e ')} a richiesta)`:''}</span><span class="pill muted">${esc((LETTI[m.letti]||[m.letti])[0])}</span>${m.bagno&&BAGNI[m.bagno]?`<span class="pill muted">${m.bagno==='senza'?'Senza bagno':'Bagno '+esc(BAGNI[m.bagno][0].toLowerCase())}</span>`:''}${m.tetto?`<span class="pill muted">Tetto sollevabile${m.tetto_aftermarket?` Sky Up aftermarket (${eur(m.tetto_aftermarket)}, montato dopo la consegna)`:m.tetto_opz?' a richiesta':''}</span>`:''}${m.quattro?`<span class="pill muted">4x4${m.prezzo_quattro?' a richiesta':''}</span>`:''}<span class="pill muted">${esc(m.telaio)}</span></div>
-      <a class="vai" href="${esc(linkConfiguratore(m))}" target="_blank" rel="noopener">Configura e calcola il prezzo →</a>
+      <label class="scegli"><input type="checkbox" data-id="${m.id}"${S.scelti.has(m.id)?' checked':''}>Mi interessa</label>
     </article>`).join('')
     :'<p class="empty">Nessun camper con questi filtri. Allarga un intervallo o spunta qualche casella in più.</p>';
+  aggiornaScelti();
   salva();
 }
 
@@ -281,10 +283,80 @@ function carica(){
   if(p.get('ord'))$('o-sort').value=p.get('ord');
 }
 
+// --- richiesta d'offerta ---
+const nomeMod=m=>`${m.marca} ${m.nome.startsWith(m.marca+' ')?m.nome.slice(m.marca.length+1):m.nome}`;
+const prezzoTesto=m=>eur(prezzoDi(m))+(extraDi(m).length?` (incl. ${extraDi(m).map(([n,v])=>`${n} ${eur(v)}`).join(' + ')})`:'')+(conTetto(m)?`, ${eur(conTetto(m))} con ${m.tetto_aftermarket?'tetto aftermarket':'tetto'}`:'');
+function aggiornaScelti(){
+  const n=S.scelti.size;
+  $('n-scelti').innerHTML=n?`<b>${n} ${n===1?'camper scelto':'camper scelti'}</b>`:'Spunta <b>Mi interessa</b> sui camper da approfondire';
+}
+function filtriTesto(){
+  const r=[];
+  for(const x of RANGES){const [a,b]=R[x.k].get(),[mi,ma]=S.dom[x.k];
+    if(a===mi&&b===ma)continue;
+    r.push(`${x.nome}: ${x.singolo?'almeno '+x.fmt(a):a===b?x.fmt(a):x.fmt(a)+' – '+x.fmt(b)}`)}
+  if(!S.conta.has('tetto'))r.push('Esclusi i modelli con tetto sollevabile');
+  if(!S.conta.has('bascul'))r.push('Letto basculante a richiesta non contato');
+  for(const [nome,set,tutti,diz] of [['Letti',S.letti,S.tuttiLetti,LETTI],['Bagno',S.bagno,S.tuttiBagni,BAGNI],['Meccanica',S.mecc,S.tutteMecc,MECCANICA]])
+    if(set.size<tutti.length)r.push(`${nome}: ${tutti.filter(k=>set.has(k)).map(k=>diz[k][0]).join(', ')||'nessuno'}`);
+  if(S.extra.size)r.push('Dotazioni: '+[...S.extra].map(k=>EXTRA[k][0]).join(', '));
+  return r.length?r:['nessun filtro (tutti i camper)'];
+}
+function testoRichiesta(){
+  const ris=filtra(), scelti=MOD.filter(m=>S.scelti.has(m.id)), altri=ris.filter(m=>!S.scelti.has(m.id));
+  const v=id=>$(id).value.trim();
+  const righe=['Richiesta di offerta da "Trova il tuo camper"','',
+    `Email: ${v('r-email')}`, v('r-nome')?`Nome: ${v('r-nome')}`:null, v('r-tel')?`Telefono: ${v('r-tel')}`:null,
+    v('r-note')?`Note: ${v('r-note')}`:null,'',
+    `CAMPER CHE MI INTERESSANO (${scelti.length}):`, ...scelti.map(m=>`- ${nomeMod(m)} (${NOME_TIPO[m.tipo]}, ${m.telaio}): ${prezzoTesto(m)}`),'',
+    `NON MI INTERESSANO (altri ${altri.length} camper tra i risultati):`,
+    ...(altri.length<=10?altri.map(m=>`- ${nomeMod(m)}`):[`- ${altri.slice(0,10).map(nomeMod).join(', ')} e altri ${altri.length-10}`]),'',
+    'FILTRI SCELTI:', ...filtriTesto().map(x=>'- '+x),'',
+    `Prezzi di listino al pubblico 2027 IVA inclusa, senza messa in strada.`];
+  return righe.filter(x=>typeof x==='string').filter((x,i,a)=>!(x===''&&a[i-1]===''));
+}
+function apriRichiesta(){
+  const scelti=MOD.filter(m=>S.scelti.has(m.id));
+  $('r-scelti').innerHTML=scelti.map(m=>`<li><span>${esc(nomeMod(m))} · ${esc(eur(prezzoDi(m)))}</span><button type="button" data-id="${m.id}">Togli</button></li>`).join('');
+  const n=filtra().filter(m=>!S.scelti.has(m.id)).length;
+  $('r-altri').textContent=scelti.length?`Gli altri ${n} camper dei risultati li segnaliamo come «non mi interessa».`:'Non hai ancora spuntato nessun camper: chiudi e spunta «Mi interessa» su quelli da approfondire.';
+  $('r-esito').textContent='';$('r-esito').className='';
+  const d=$('richiesta');d.showModal?d.showModal():d.setAttribute('open','');
+}
+function esito(t,cls){$('r-esito').textContent=t;$('r-esito').className=cls}
+function controlla(){
+  if(!S.scelti.size){esito('Spunta almeno un camper con «Mi interessa».','errore');return false}
+  const e=$('r-email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())){esito('Scrivi un indirizzo email valido.','errore');e.focus();return false}
+  return true;
+}
+
 fetch('data/trova.json').then(r=>r.json()).then(dati=>{
   MOD=dati;
   $('tipi').innerHTML=TIPI.map(t=>`<div class="tipo">${sagoma(t)}<b>${esc(t.nome)}</b><span></span></div>`).join('');
-  S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),conta:new Set(['tetto','bascul']),dom:{}};
+  S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),conta:new Set(['tetto','bascul']),dom:{},scelti:new Set()};
+  $('lista').addEventListener('change',e=>{
+    const id=+e.target.dataset.id; if(!e.target.matches('input[data-id]'))return;
+    e.target.checked?S.scelti.add(id):S.scelti.delete(id);
+    e.target.closest('.mod').classList.toggle('scelto',e.target.checked);aggiornaScelti();
+  });
+  $('apri-richiesta').addEventListener('click',apriRichiesta);
+  $('r-email').addEventListener('input',()=>{if($('r-esito').className==='errore')esito('','')});
+  $('r-chiudi').addEventListener('click',()=>$('richiesta').close());
+  $('r-scelti').addEventListener('click',e=>{const id=e.target.dataset.id;if(id===undefined)return;
+    S.scelti.delete(+id);aggiorna();apriRichiesta()});
+  $('f-richiesta').addEventListener('submit',e=>{
+    e.preventDefault(); if(!controlla())return;
+    const n=S.scelti.size, corpo=testoRichiesta().join('\n');
+    const href=`mailto:${EMAIL_RICHIESTE}?subject=${encodeURIComponent(`Richiesta offerta: ${n} ${n===1?'camper':'camper'} da Trova il tuo camper`)}&body=${encodeURIComponent(corpo)}`;
+    const a=document.createElement('a');a.href=href;a.target='_top';a.rel='noopener';document.body.append(a);a.click();a.remove();
+    esito('Email pronta nel tuo programma di posta: controllala e premi Invia.','fatto');
+  });
+  $('r-copia').addEventListener('click',async()=>{
+    if(!controlla())return;
+    const t=`A: ${EMAIL_RICHIESTE}\n\n`+testoRichiesta().join('\n');
+    try{await navigator.clipboard.writeText(t);esito(`Testo copiato: incollalo in una email a ${EMAIL_RICHIESTE}.`,'fatto')}
+    catch(err){const ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;$('r-esito').replaceChildren(ta);ta.select();}
+  });
   $('f-conta').addEventListener('change',e=>{e.target.checked?S.conta.add(e.target.value):S.conta.delete(e.target.value);aggiorna()});
   for(const r of RANGES){
     // per i letti pronti il massimo tiene conto del tetto sollevabile a richiesta
