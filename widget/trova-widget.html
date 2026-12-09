@@ -1,0 +1,106 @@
+<!-- Trova il camper: incollare dove deve comparire. Servono anche
+     <link rel="stylesheet" href="…/widget/trova-widget.css"> nel <head>
+     e <script src="…/assets/trova.js" defer></script> in fondo alla pagina.
+     data-dati = indirizzo di data/trova.json. -->
+<div id="trova-camper" data-dati="data/trova.json">
+<div class="layout">
+  <div class="filtri">
+    <div class="azzera-bar"><button type="button" class="azzera" id="azzera">Azzera filtri</button></div>
+
+    <section class="panel tipologie" aria-labelledby="h-tipo">
+      <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologie</h2><span class="f-val" id="v-tipo"></span></div>
+      <p class="hint">Le tipologie compaiono e spariscono secondo misure e filtri che scegli.</p>
+      <div class="tipi" id="tipi"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-misure">
+      <div class="f-head"><h2 id="h-misure"><span class="n">2</span>Misure</h2></div>
+      <div class="sub"><span>Lunghezza</span><span class="f-val" id="v-len"></span></div>
+      <div class="range" id="r-len"></div>
+      <div class="scala" id="s-len"></div>
+      <div class="sub"><span>Larghezza</span><span class="f-val" id="v-larg"></span></div>
+      <div class="range" id="r-larg"></div>
+      <div class="scala" id="s-larg"></div>
+      <div class="sub"><span>Altezza</span><span class="f-val" id="v-alt"></span></div>
+      <div class="range" id="r-alt"></div>
+      <div class="scala" id="s-alt"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-posti">
+      <div class="f-head"><h2 id="h-posti"><span class="n">3</span>Posti</h2></div>
+      <div class="sub"><span>Posti viaggio</span><span class="f-val" id="v-viaggio"></span></div>
+      <div class="range" id="r-viaggio"></div>
+      <div class="scala" id="s-viaggio"></div>
+      <div class="sub"><span>Letti sempre pronti</span><span class="f-val" id="v-pronti"></span></div>
+      <div class="range" id="r-pronti"></div>
+      <div class="scala" id="s-pronti"></div>
+      <div class="flag" id="f-conta">
+        <label><input type="checkbox" value="tetto" checked><span>Includi i modelli con tetto sollevabile<small>di serie o a richiesta (+2 letti pronti se a richiesta)</small></span><em></em></label>
+        <label><input type="checkbox" value="bascul" checked><span>Conta il letto basculante a richiesta<small>+2 letti pronti sui modelli che lo offrono</small></span><em></em></label>
+      </div>
+      <p class="hint">Sempre pronti: letto fisso, tetto sollevabile, letti a castello, basculante. Togliendo la spunta del tetto escono tutti i modelli con tetto sollevabile, di serie o a richiesta. Togliendo quella del basculante contano solo i letti di serie. Il numero accanto a ogni spunta dice quanti modelli restano grazie a quella spunta; con il + quanti ne entrerebbero spuntandola. I letti da trasformare (dinette) sono indicati in ogni risultato.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-letti">
+      <div class="f-head"><h2 id="h-letti"><span class="n">4</span>Letti</h2><span class="f-val" id="v-letti"></span></div>
+      <p class="hint">Lascia spuntati tutti i letti che ti vanno bene.</p>
+      <div class="flag" id="f-letti"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-bagno">
+      <div class="f-head"><h2 id="h-bagno"><span class="n">5</span>Bagno</h2><span class="f-val" id="v-bagno"></span></div>
+      <p class="hint">Lascia spuntati i tipi di bagno che ti vanno bene.</p>
+      <div class="flag" id="f-bagno"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-mecc">
+      <div class="f-head"><h2 id="h-mecc"><span class="n">6</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
+      <div class="flag" id="f-mecc"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-extra">
+      <div class="f-head"><h2 id="h-extra"><span class="n">7</span>Dotazioni</h2><span class="f-val" id="v-extra"></span></div>
+      <p class="hint">Spunta solo quello che vuoi per forza.</p>
+      <div class="flag" id="f-extra"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-prezzo">
+      <div class="f-head"><h2 id="h-prezzo"><span class="n">8</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
+      <div class="range" id="r-prezzo"></div>
+      <div class="scala" id="s-prezzo"></div>
+    </section>
+  </div>
+
+  <section class="panel risultati" aria-labelledby="h-res">
+    <div class="ris-head" aria-live="polite"><b id="n-res">–</b><span id="h-res">camper per te</span></div>
+    <div class="res-op">
+      <label>Ordina <select id="o-sort"><option value="prezzo">per prezzo</option><option value="lunghezza">per lunghezza</option><option value="marca">per marca</option></select></label>
+      <button type="button" id="reset">Ricomincia da tutti</button>
+    </div>
+    <div class="lista" id="lista"></div>
+    <div class="richiesta-bar"><span id="n-scelti">Spunta <b>Mi interessa</b> sui camper da approfondire</span><button type="button" class="btn" id="apri-richiesta">Richiedi l'offerta</button></div>
+  </section>
+</div>
+<p class="nota">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Se in Dotazioni chiedi cambio automatico, tetto sollevabile o 4x4 a richiesta, il loro costo viene sommato e indicato sotto il prezzo. L'offerta completa te la prepariamo noi.</p>
+<dialog class="richiesta" id="richiesta" aria-labelledby="h-richiesta">
+  <form method="dialog" id="f-richiesta" novalidate>
+    <h2 id="h-richiesta">Richiedi l'offerta</h2>
+    <p>Mandiamo a Nordaffari i camper che ti interessano e i filtri che hai scelto. Ti ricontattiamo noi per approfondire.</p>
+    <ul id="r-scelti"></ul>
+    <p id="r-altri"></p>
+    <label>La tua email *<input type="email" id="r-email" autocomplete="email" required></label>
+    <div class="due">
+      <label>Nome<input type="text" id="r-nome" autocomplete="name"></label>
+      <label>Telefono<input type="tel" id="r-tel" autocomplete="tel"></label>
+    </div>
+    <label>Note<textarea id="r-note" placeholder="Per esempio: quando vorresti il camper, permuta, domande"></textarea></label>
+    <p id="r-esito" aria-live="polite"></p>
+    <div class="azioni">
+      <button type="button" class="btn chiaro" id="r-chiudi">Chiudi</button>
+      <button type="button" class="btn chiaro" id="r-copia">Copia il testo</button>
+      <button type="submit" class="btn" id="r-invia">Prepara l'email</button>
+    </div>
+    <p>Si apre il tuo programma di posta con il messaggio già scritto per vendite@nordaffari.com: controllalo e premi Invia. Se non si apre, usa «Copia il testo» e incollalo in una email.</p>
+  </form>
+</dialog>
+</div>

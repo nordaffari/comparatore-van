@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuratore con due tab (esempio)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="trova-widget.css">
+<style>
+body{margin:0;background:#F9FAFB;font:16px/1.5 "Noto Sans",system-ui,sans-serif;color:#101828}
+.pagina{max-width:1180px;margin:0 auto;padding:24px 20px}
+h1{font-weight:900;font-size:clamp(26px,4vw,34px);margin:0 0 4px;color:#005D85}
+.intro{margin:0 0 20px;color:#4A5565}
+/* --- da qui: i due tab, da copiare sulla pagina del configuratore --- */
+.cfg-tab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.cfg-tab button{font:inherit;text-align:left;display:grid;gap:2px;padding:14px 18px;border-radius:12px;cursor:pointer;
+  border:2px solid #005D85;background:#fff;color:#005D85}
+.cfg-tab button b{font-weight:900;font-size:17px}
+.cfg-tab button span{font-size:13px;color:#4A5565}
+.cfg-tab button[aria-selected=true]{background:#005D85;color:#fff}
+.cfg-tab button[aria-selected=true] span{color:rgba(255,255,255,.85)}
+.cfg-tab button:focus-visible{outline:3px solid #FFC107;outline-offset:2px}
+@media (max-width:640px){.cfg-tab button span{display:none}.cfg-tab button{padding:12px 14px}.cfg-tab button b{font-size:15px}}
+/* --- fin qui --- */
+.segnaposto{border:2px dashed #E5E7EB;border-radius:12px;padding:40px 20px;text-align:center;color:#6A7282;background:#fff}
+</style>
+</head>
+<body>
+<div class="pagina">
+<h1>Configura il tuo nuovo camper</h1>
+<p class="intro">Segui i passaggi e componi la tua configurazione ideale, in modo semplice e intuitivo.</p>
+
+<div class="cfg-tab" role="tablist" aria-label="Come vuoi partire">
+  <button type="button" role="tab" id="tab-modello" aria-controls="pannello-modello" aria-selected="true">
+    <b>Parti da marca e modello</b><span>Sai già cosa cerchi: scegli marca, serie e modello</span></button>
+  <button type="button" role="tab" id="tab-trova" aria-controls="pannello-trova" aria-selected="false">
+    <b>Non conosci i modelli? Parti da qui</b><span>Scegli misure, letti, bagno e prezzo: ti mostriamo i camper adatti</span></button>
+</div>
+
+<section id="pannello-modello" role="tabpanel" aria-labelledby="tab-modello">
+  <div class="segnaposto">Qui resta il configuratore attuale di nordaffari.com</div>
+</section>
+
+<section id="pannello-trova" role="tabpanel" aria-labelledby="tab-trova" hidden>
+<!-- Trova il camper: incollare dove deve comparire. Servono anche
+     <link rel="stylesheet" href="…/widget/trova-widget.css"> nel <head>
+     e <script src="…/assets/trova.js" defer></script> in fondo alla pagina.
+     data-dati = indirizzo di data/trova.json. -->
+<div id="trova-camper" data-dati="../data/trova.json">
+<div class="layout">
+  <div class="filtri">
+    <div class="azzera-bar"><button type="button" class="azzera" id="azzera">Azzera filtri</button></div>
+
+    <section class="panel tipologie" aria-labelledby="h-tipo">
+      <div class="f-head"><h2 id="h-tipo"><span class="n">1</span>Tipologie</h2><span class="f-val" id="v-tipo"></span></div>
+      <p class="hint">Le tipologie compaiono e spariscono secondo misure e filtri che scegli.</p>
+      <div class="tipi" id="tipi"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-misure">
+      <div class="f-head"><h2 id="h-misure"><span class="n">2</span>Misure</h2></div>
+      <div class="sub"><span>Lunghezza</span><span class="f-val" id="v-len"></span></div>
+      <div class="range" id="r-len"></div>
+      <div class="scala" id="s-len"></div>
+      <div class="sub"><span>Larghezza</span><span class="f-val" id="v-larg"></span></div>
+      <div class="range" id="r-larg"></div>
+      <div class="scala" id="s-larg"></div>
+      <div class="sub"><span>Altezza</span><span class="f-val" id="v-alt"></span></div>
+      <div class="range" id="r-alt"></div>
+      <div class="scala" id="s-alt"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-posti">
+      <div class="f-head"><h2 id="h-posti"><span class="n">3</span>Posti</h2></div>
+      <div class="sub"><span>Posti viaggio</span><span class="f-val" id="v-viaggio"></span></div>
+      <div class="range" id="r-viaggio"></div>
+      <div class="scala" id="s-viaggio"></div>
+      <div class="sub"><span>Letti sempre pronti</span><span class="f-val" id="v-pronti"></span></div>
+      <div class="range" id="r-pronti"></div>
+      <div class="scala" id="s-pronti"></div>
+      <div class="flag" id="f-conta">
+        <label><input type="checkbox" value="tetto" checked><span>Includi i modelli con tetto sollevabile<small>di serie o a richiesta (+2 letti pronti se a richiesta)</small></span><em></em></label>
+        <label><input type="checkbox" value="bascul" checked><span>Conta il letto basculante a richiesta<small>+2 letti pronti sui modelli che lo offrono</small></span><em></em></label>
+      </div>
+      <p class="hint">Sempre pronti: letto fisso, tetto sollevabile, letti a castello, basculante. Togliendo la spunta del tetto escono tutti i modelli con tetto sollevabile, di serie o a richiesta. Togliendo quella del basculante contano solo i letti di serie. Il numero accanto a ogni spunta dice quanti modelli restano grazie a quella spunta; con il + quanti ne entrerebbero spuntandola. I letti da trasformare (dinette) sono indicati in ogni risultato.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-letti">
+      <div class="f-head"><h2 id="h-letti"><span class="n">4</span>Letti</h2><span class="f-val" id="v-letti"></span></div>
+      <p class="hint">Lascia spuntati tutti i letti che ti vanno bene.</p>
+      <div class="flag" id="f-letti"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-bagno">
+      <div class="f-head"><h2 id="h-bagno"><span class="n">5</span>Bagno</h2><span class="f-val" id="v-bagno"></span></div>
+      <p class="hint">Lascia spuntati i tipi di bagno che ti vanno bene.</p>
+      <div class="flag" id="f-bagno"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-mecc">
+      <div class="f-head"><h2 id="h-mecc"><span class="n">6</span>Meccanica</h2><span class="f-val" id="v-mecc"></span></div>
+      <div class="flag" id="f-mecc"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-extra">
+      <div class="f-head"><h2 id="h-extra"><span class="n">7</span>Dotazioni</h2><span class="f-val" id="v-extra"></span></div>
+      <p class="hint">Spunta solo quello che vuoi per forza.</p>
+      <div class="flag" id="f-extra"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-prezzo">
+      <div class="f-head"><h2 id="h-prezzo"><span class="n">8</span>Prezzo di listino</h2><span class="f-val" id="v-prezzo"></span></div>
+      <div class="range" id="r-prezzo"></div>
+      <div class="scala" id="s-prezzo"></div>
+    </section>
+  </div>
+
+  <section class="panel risultati" aria-labelledby="h-res">
+    <div class="ris-head" aria-live="polite"><b id="n-res">–</b><span id="h-res">camper per te</span></div>
+    <div class="res-op">
+      <label>Ordina <select id="o-sort"><option value="prezzo">per prezzo</option><option value="lunghezza">per lunghezza</option><option value="marca">per marca</option></select></label>
+      <button type="button" id="reset">Ricomincia da tutti</button>
+    </div>
+    <div class="lista" id="lista"></div>
+    <div class="richiesta-bar"><span id="n-scelti">Spunta <b>Mi interessa</b> sui camper da approfondire</span><button type="button" class="btn" id="apri-richiesta">Richiedi l'offerta</button></div>
+  </section>
+</div>
+<p class="nota">Prezzi base di listino al pubblico 2027, IVA inclusa, dai configuratori nordaffari (profilati e motorhome Dethleffs dai listini pubblici Dethleffs), senza optional e messa in strada. Se in Dotazioni chiedi cambio automatico, tetto sollevabile o 4x4 a richiesta, il loro costo viene sommato e indicato sotto il prezzo. L'offerta completa te la prepariamo noi.</p>
+<dialog class="richiesta" id="richiesta" aria-labelledby="h-richiesta">
+  <form method="dialog" id="f-richiesta" novalidate>
+    <h2 id="h-richiesta">Richiedi l'offerta</h2>
+    <p>Mandiamo a Nordaffari i camper che ti interessano e i filtri che hai scelto. Ti ricontattiamo noi per approfondire.</p>
+    <ul id="r-scelti"></ul>
+    <p id="r-altri"></p>
+    <label>La tua email *<input type="email" id="r-email" autocomplete="email" required></label>
+    <div class="due">
+      <label>Nome<input type="text" id="r-nome" autocomplete="name"></label>
+      <label>Telefono<input type="tel" id="r-tel" autocomplete="tel"></label>
+    </div>
+    <label>Note<textarea id="r-note" placeholder="Per esempio: quando vorresti il camper, permuta, domande"></textarea></label>
+    <p id="r-esito" aria-live="polite"></p>
+    <div class="azioni">
+      <button type="button" class="btn chiaro" id="r-chiudi">Chiudi</button>
+      <button type="button" class="btn chiaro" id="r-copia">Copia il testo</button>
+      <button type="submit" class="btn" id="r-invia">Prepara l'email</button>
+    </div>
+    <p>Si apre il tuo programma di posta con il messaggio già scritto per vendite@nordaffari.com: controllalo e premi Invia. Se non si apre, usa «Copia il testo» e incollalo in una email.</p>
+  </form>
+</dialog>
+</div>
+
+</section>
+</div>
+
+<script>
+// Tab: "#trova" nell'indirizzo apre il secondo tab (anche con i filtri salvati dopo "#trova&...")
+(function(){
+  var tab={modello:document.getElementById('tab-modello'),trova:document.getElementById('tab-trova')};
+  var pan={modello:document.getElementById('pannello-modello'),trova:document.getElementById('pannello-trova')};
+  function mostra(k,scrivi){
+    for(var x in tab){tab[x].setAttribute('aria-selected',x===k);pan[x].hidden=x!==k}
+    if(scrivi){if(k==='trova'){if(location.hash.indexOf('#trova')!==0)history.replaceState(null,'','#trova')}
+      else history.replaceState(null,'',location.pathname+location.search)}
+  }
+  tab.modello.onclick=function(){mostra('modello',true)};
+  tab.trova.onclick=function(){mostra('trova',true)};
+  mostra(location.hash.indexOf('#trova')===0?'trova':'modello',false);
+})();
+</script>
+<script src="../assets/trova.js" defer></script>
+</body>
+</html>

@@ -10,6 +10,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // si prepara un'email a vendite@nordaffari.com con i camper scelti e i filtri.
 const EMAIL_RICHIESTE='vendite@nordaffari.com';
 
+// Inserita in un'altra pagina (per esempio come tab del configuratore) la pagina sta dentro
+// <div id="trova-camper" data-dati="…/trova.json">: i filtri vanno nell'indirizzo dopo "#trova"
+// cosi' non si confondono con quelli della pagina che la ospita.
+const RADICE=document.getElementById('trova-camper');
+const DATI=RADICE?.dataset.dati||'data/trova.json';
+const PREFISSO=RADICE?'trova':'';
+
 // Tipologie in ordine di grandezza. lung = lunghezza del disegno, forma = sagoma.
 const TIPI=[
   {id:'minivan',nome:'Minivan',lung:96,forma:'minivan'},
@@ -268,10 +275,11 @@ function salva(){
   if(S.extra.size)p.set('con',[...S.extra].join(','));
   if(S.conta.size<2)p.set('conta',[...S.conta].join(',')||'nessuno');
   if($('o-sort').value!=='prezzo')p.set('ord',$('o-sort').value);
-  try{history.replaceState(null,'',p.toString()?'#'+p.toString():location.pathname+location.search)}catch(e){}
+  const q=[PREFISSO,p.toString()].filter(Boolean).join('&');
+  try{if(!PREFISSO||location.hash.startsWith('#trova')||p.toString())history.replaceState(null,'',q?'#'+q:location.pathname+location.search)}catch(e){}
 }
 function carica(){
-  const p=new URLSearchParams(location.hash.slice(1));
+  const p=new URLSearchParams(location.hash.slice(1).replace(/^trova&?/,''));
   const r=(k,api)=>{const v=(p.get(k)||'').split('-').map(Number);if(v.length===2&&v.every(Number.isFinite))api.set(v[0],v[1])};
   for(const x of RANGES)r(x.k,R[x.k]);
   for(const [k,set,id] of [['letti',S.letti,'f-letti'],['bagno',S.bagno,'f-bagno'],['mecc',S.mecc,'f-mecc'],['con',S.extra,'f-extra'],['conta',S.conta,'f-conta']]){
@@ -330,7 +338,7 @@ function controlla(){
   return true;
 }
 
-fetch('data/trova.json').then(r=>r.json()).then(dati=>{
+fetch(DATI).then(r=>r.json()).then(dati=>{
   MOD=dati;
   $('tipi').innerHTML=TIPI.map(t=>`<div class="tipo">${sagoma(t)}<b>${esc(t.nome)}</b><span></span></div>`).join('');
   S={letti:new Set(),mecc:new Set(),bagno:new Set(),extra:new Set(),conta:new Set(['tetto','bascul']),dom:{},scelti:new Set()};

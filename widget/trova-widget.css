@@ -1,0 +1,114 @@
+/* Trova il camper: stile limitato a #trova-camper. Generato da scripts/costruisci_widget.py */
+#trova-camper{font:16px/1.5 var(--font);color:var(--ink)}
+#trova-camper{--blu:#005D85; --blu-scuro:#004766; --blu-soft:#E6F0F5; --giallo:#FFC107; --giallo-soft:#FFF8E1;
+  --ink:#101828; --muted:#4A5565; --soft:#6A7282; --line:#E5E7EB; --line-soft:#F3F4F6; --bg:#F9FAFB; --white:#FFFFFF;
+  --footer:#030712; --font:"Noto Sans",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:light;}
+#trova-camper *{box-sizing:border-box;min-width:0}
+#trova-camper [hidden]{display:none!important}
+#trova-camper a{color:var(--blu)}
+#trova-camper :focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+#trova-camper{padding-block:16px 56px}
+#trova-camper .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+#trova-camper .filtri{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#trova-camper .panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px}
+#trova-camper .azzera-bar{display:flex;justify-content:flex-end}
+#trova-camper .azzera{font:inherit;font-weight:700;font-size:14px;color:var(--blu);background:#fff;border:2px solid var(--blu);border-radius:8px;padding:8px 16px;cursor:pointer}
+#trova-camper .azzera:hover{background:var(--blu);color:#fff}
+#trova-camper .sub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px;font-weight:700;font-size:14px;color:var(--ink)}
+#trova-camper .f-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+#trova-camper h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px}
+#trova-camper h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--giallo);color:var(--blu);font-size:13px;font-weight:900;flex:none}
+#trova-camper .f-val{font-size:13px;font-weight:700;color:var(--blu);text-align:right;background:var(--blu-soft);border-radius:14px;padding:3px 10px}
+#trova-camper .hint{font-size:13px;color:var(--soft);margin:0}
+#trova-camper .tipi{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 6px}
+#trova-camper .tipo{display:grid;justify-items:center;gap:2px;text-align:center;transition:opacity .25s,filter .25s,transform .25s;color:var(--blu)}
+#trova-camper .tipologie{position:sticky;top:var(--trova-top,0px);z-index:20;box-shadow:0 6px 16px -8px rgba(16,24,40,.25)}
+#trova-camper .tipo svg{width:100%;height:auto;max-height:64px;overflow:visible}
+#trova-camper .tipo b{font-size:11px;line-height:1.2;font-weight:700;color:var(--ink)}
+#trova-camper .tipo span{font-size:12px;font-weight:700;color:var(--blu)}
+#trova-camper .tipo.vuoto{opacity:.25}
+#trova-camper .tipo.vuoto span{color:#B42318}
+#trova-camper .tipo.via{display:none}
+#trova-camper .tipo .carro{fill:var(--white);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#trova-camper .tipo .vetro{fill:var(--blu-soft);stroke:currentColor;stroke-width:1.4}
+#trova-camper .tipo .riga{fill:none;stroke:var(--giallo);stroke-width:3}
+#trova-camper .tipo .ruota{fill:var(--ink);stroke:var(--white);stroke-width:2.5}
+#trova-camper .tipo .tetto{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:3 2}
+@media (prefers-reduced-motion:reduce){#trova-camper .tipo{transition:none}}
+#trova-camper .range{position:relative;height:36px;margin-inline:11px;touch-action:none;cursor:pointer}
+#trova-camper .range::before{content:"";position:absolute;top:0;bottom:0;left:-12px;right:-12px}
+#trova-camper .range .binario{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:4px;background:var(--line)}
+#trova-camper .range .pieno{position:absolute;top:16px;height:4px;border-radius:4px;background:var(--blu)}
+#trova-camper .range input{position:absolute;left:-11px;width:calc(100% + 22px);top:7px;height:22px;margin:0;padding:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+#trova-camper .range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:none;width:22px;height:22px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#trova-camper .range input::-moz-range-thumb{pointer-events:none;width:16px;height:16px;border-radius:50%;background:var(--giallo);border:3px solid var(--blu);cursor:grab}
+#trova-camper .range input::-moz-range-track{background:none}
+#trova-camper .range input:focus-visible{outline:none}
+#trova-camper .range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--blu);outline-offset:2px}
+#trova-camper .scala{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+#trova-camper .flag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;margin-top:12px}
+#trova-camper .flag label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--white);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:14px;min-height:44px}
+#trova-camper .flag label:hover{border-color:var(--blu)}
+#trova-camper .flag label:has(input:checked){border-color:var(--blu);background:var(--blu-soft)}
+#trova-camper .flag label.zero{opacity:.5}
+#trova-camper .flag input{width:18px;height:18px;margin:0;accent-color:var(--blu);flex:none}
+#trova-camper .flag small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+#trova-camper .flag em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--blu);white-space:nowrap}
+#trova-camper #f-conta{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+#trova-camper .risultati{position:sticky;top:calc(var(--trova-top,0px) + 12px);max-height:calc(100vh - 24px - var(--trova-top,0px));display:flex;flex-direction:column;padding:0;overflow:hidden}
+#trova-camper .ris-head{background:var(--blu);color:#fff;padding:16px 20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#trova-camper .ris-head b{font-weight:900;font-size:36px;line-height:1;color:var(--giallo);font-variant-numeric:tabular-nums}
+#trova-camper .ris-head span{font-weight:700}
+#trova-camper .res-op{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+#trova-camper .res-op select{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}
+#trova-camper .res-op button{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--blu);cursor:pointer;padding:6px 0;text-decoration:underline}
+#trova-camper .lista{display:grid;gap:10px;overflow-y:auto;padding:14px 20px 20px}
+#trova-camper .mod{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+#trova-camper .mod h3{margin:0;font-size:15px;font-weight:700;line-height:1.25}
+#trova-camper .mod h3 small{display:block;font-size:12px;color:var(--soft);font-weight:400;margin-top:2px}
+#trova-camper .mod .meta{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#trova-camper .pill{display:inline-block;font-size:11px;border-radius:11px;padding:2px 8px;font-weight:700;background:var(--giallo-soft);color:var(--blu);max-width:100%;border:1px solid #FDE68A}
+#trova-camper .pill.muted{background:var(--bg);color:var(--muted);border-color:var(--line);font-weight:500}
+#trova-camper .mod .prezzo{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#trova-camper .mod .prezzo small{display:block;font-size:11px;color:var(--soft)}
+#trova-camper .mod .prezzo b{font-weight:900;font-size:18px;color:var(--blu)}
+#trova-camper .mod .prezzo small.incl{white-space:normal;max-width:170px;margin-left:auto}
+#trova-camper .mod .prezzo small.contetto{color:var(--blu);font-weight:700}
+#trova-camper .mod .scegli{grid-column:1/3;justify-self:start;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--blu);border:2px solid var(--blu);border-radius:12px;padding:6px 14px;margin-top:6px;cursor:pointer;user-select:none}
+#trova-camper .mod .scegli input{width:18px;height:18px;margin:0;accent-color:var(--blu)}
+#trova-camper .mod .scegli:has(input:checked){background:var(--blu);color:#fff}
+#trova-camper .mod .scegli:has(input:checked) input{accent-color:var(--giallo)}
+#trova-camper .mod.scelto{border-color:var(--blu);box-shadow:0 0 0 1px var(--blu)}
+#trova-camper .richiesta-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 20px;background:var(--giallo-soft);border-top:1px solid #FDE68A;font-size:13px;color:var(--ink)}
+#trova-camper .richiesta-bar b{color:var(--blu)}
+#trova-camper .btn{font:inherit;font-weight:900;font-size:14px;background:var(--blu);color:#fff;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+#trova-camper .btn:hover{background:var(--blu-scuro)}
+#trova-camper .btn.chiaro{background:#fff;color:var(--blu);border:2px solid var(--blu);padding:8px 16px}
+#trova-camper .btn.chiaro:hover{background:var(--blu-soft)}
+#trova-camper dialog.richiesta{border:0;border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 50px rgba(16,24,40,.35)}
+#trova-camper dialog.richiesta::backdrop{background:rgba(3,7,18,.55)}
+#trova-camper .richiesta form{display:grid;gap:12px;padding:20px}
+#trova-camper .richiesta h2{margin:0;font-size:20px;font-weight:900;color:var(--blu)}
+#trova-camper .richiesta p{margin:0;font-size:13px;color:var(--muted)}
+#trova-camper .richiesta ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:200px;overflow:auto}
+#trova-camper .richiesta li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#trova-camper .richiesta li button{font:inherit;font-size:12px;background:none;border:0;color:var(--blu);text-decoration:underline;cursor:pointer;white-space:nowrap}
+#trova-camper .richiesta label{display:grid;gap:4px;font-size:13px;font-weight:700}
+#trova-camper .richiesta input[type=email],#trova-camper .richiesta input[type=text],#trova-camper .richiesta input[type=tel],#trova-camper .richiesta textarea{font:inherit;font-weight:400;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+#trova-camper .richiesta textarea{min-height:64px;resize:vertical}
+#trova-camper .richiesta .due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+#trova-camper .richiesta .azioni{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#trova-camper .richiesta .errore{color:#B42318;font-weight:700}
+#trova-camper .richiesta .fatto{color:#067647;font-weight:700}
+#trova-camper .empty{color:var(--soft);font-size:14px;margin:0}
+#trova-camper .nota{font-size:12px;color:var(--soft);margin:16px 0 0}
+@media (max-width:960px){#trova-camper .layout{grid-template-columns:minmax(0,1fr)}
+#trova-camper .risultati{position:static;max-height:none}
+#trova-camper .lista{overflow:visible}}
+@media (max-width:640px){#trova-camper .tipi{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px;margin:8px 0 0}
+#trova-camper .tipologie{padding:10px 12px;border-radius:0 0 12px 12px}
+#trova-camper .tipologie .hint{display:none}
+#trova-camper .tipo svg{max-height:30px}
+#trova-camper .tipo b{font-size:10px}
+#trova-camper .tipo span{font-size:11px}}
